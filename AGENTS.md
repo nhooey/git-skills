@@ -33,9 +33,10 @@ no further wiring:
 - Babashka: a `bb.edn` whose `test` task runs the tests, with the
   skill's `scripts/src` on its `:paths`.
 
-`tests/test_layout.py` fails when a test file or folder sits under
-`skills/`, when a folder in `tests/` names no skill, or when a skill's
-Python script imports anything but the standard library and its sibling
+agent-skill-flake's `skill-layout` check fails when a test file or
+folder sits under `skills/`, when a folder in `tests/` names no skill
+(`tests-name-skills` in `skill-checks.toml`), or when a skill's Python
+script imports anything but the standard library and its sibling
 scripts. The repository's own tools in `scripts/` have their tests at
 the top of `tests/`, a `.bats` file reaching them through
 `$BATS_TEST_DIRNAME/../scripts/`:
