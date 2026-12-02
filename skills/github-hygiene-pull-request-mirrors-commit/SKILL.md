@@ -361,6 +361,7 @@ came from; don't apply it from memory.
 - `github-workflow-pull-request-stacked`: a PR based on another branch is always in a linked GitHub stack, which `sync` links and `check` checks.
 - `github-workflow-pull-request-watcher`: the background Monitor that watches the PR's checks, comments and state after a push.
 - `markdown-hygiene-lists-headings-tables`: the list and table syntax the commit body, and so the PR body, uses.
+- `writing-hygiene-concrete-context`: the commit body, and so the PR body, opens with the context a reader new to the project needs and names each thing it mentions.
 - `writing-hygiene-prose-to-lists`: a sentence enumerating three or more items becomes a list, which `check` warns about.
 - `writing-hygiene-refer-by-canonical-label`: a commit is named by its subject, its canonical label, in a multi-commit synthesis.
 - `writing-hygiene-tables-for-comparison`: a comparison in the body goes in a table.

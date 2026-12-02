@@ -6,10 +6,13 @@ description: |
   Skip the body when the subject says it all, but always write one for
   breaking, security, migration and revert commits. Names the common drift
   modes to cut from the body (diff paraphrase, test inventory, while-here
-  paragraph, audit walkthrough, narration filler) and caps the body at
-  about 4 paragraphs. Use whenever writing, amending or reviewing a commit
-  message. Pair with git-hygiene-conventional-commits if the repo adopts
-  that convention.
+  paragraph, audit walkthrough, narration filler, reference material the
+  docs own), caps a body of plain prose at about 4 paragraphs, and gives
+  a body over about 15 lines `##` headings, lists and tables within
+  about 40 to 60 lines, committed so git keeps its `##` lines. Use
+  whenever writing, amending or reviewing a commit message.
+  Pair with git-hygiene-conventional-commits if the repo adopts that
+  convention.
 tags: [style]
 allowed-tools:
   - Bash
@@ -55,6 +58,8 @@ write or amend a commit message.
   landmines hit, and links to issues or discussions. For a fix, the
   previous behavior often carries the why in one clause: "Previously X;
   that broke Y."
+- **Open with context, and name things.** The body's first sentence or two say what the project does and which part of it the change concerns, before any mechanism, for a reader who has never seen the repository.
+  Every file, command, flag, config key and field is named rather than pointed at, and a behaviour a sentence alone would leave unclear is shown with one example input, as `writing-hygiene-concrete-context` describes; that's an example where one is needed, not one per case.
 - **A commit is a delta.** The body states what is now true and why,
   as before → after where it helps (`timeout: 30s → 60s`), never the
   steps taken to get there. `writing-hygiene-declarative-statements`
@@ -118,35 +123,76 @@ Symptoms that the body has drifted into WHAT:
   because…", not "This commit fixes an issue where…". "X now does Y"
   is a valid delta and stays. Credit goes in a trailer
   (`Reported-by:`, `Co-authored-by:`), not prose.
+- **Reference material.** How the code works once the change is in:
+  formats, JSON shapes, rules, exit codes, example output. That belongs
+  in the repository's docs, such as its `README.md`, `AGENTS.md` or a
+  skill's `SKILL.md`, which stay true after the next change, while the
+  commit is read for why this one was made. Name the doc section
+  instead, such as "the journal's line format is in `AGENTS.md`'s
+  `## Journal`". Anything the body would explain that the docs lack goes
+  into the docs in the same commit.
 
-**Aim for ≤4 body paragraphs.** Over that, the commit is usually
-either doing too much (split it — see `git-workflow-curate-unpushed`
-for the local-history curation that makes splits cheap) or restating the
-diff / PR description (cut it). A change as big as adding a new
-public API knob with full test coverage typically lands in 3
-paragraphs: motivation, ruled-out alternative, one non-obvious
-implementation detail.
+These hold for a structured body too: a heading or a list never makes
+a diff paraphrase, a test inventory or reference material worth
+keeping.
+
+**Aim for ≤4 paragraphs in a body of plain prose.** Over that, the
+commit is usually either doing too much (split it — see
+`git-workflow-curate-unpushed` for the local-history curation that
+makes splits cheap) or restating the diff / PR description (cut it).
+A change as big as adding a new public API knob with full test
+coverage typically lands in 3 paragraphs: motivation, ruled-out
+alternative, one non-obvious implementation detail.
+A body that still needs more than about 15 lines once the drift is cut, such as one for a change with several parts a reader checks separately, has no paragraph cap: it takes the structure in [A body over about 15 lines](#a-body-over-about-15-lines) instead.
 
 ## Shape the body for a reader who skims
 
 The body is read raw in `git log` and rendered as GFM on the PR, and
 the PR tooling unwraps each paragraph into one line. Shape it for both:
 
-- **Synthesis first:** the opening paragraph says what became true and
-  why; detail follows for whoever reads on.
+- **Synthesis first:** the opening paragraph says, after its sentence
+  or two of context, what became true and why; detail follows for
+  whoever reads on (`writing-hygiene-progressive-disclosure`).
 - **Enumerations as lists:** a body that enumerates three or more
   items, or parallel options, uses a `-` list rather than one sentence
   of commas (`writing-hygiene-prose-to-lists`), nested where the items
   have a hierarchy, with the list syntax of
   `markdown-hygiene-lists-headings-tables`.
 - **Comparisons as tables:** options weighed against the same criteria
-  go in a table (`writing-hygiene-tables-for-comparison`).
+  go in a table (`writing-hygiene-tables-for-comparison`), each row
+  under 72 characters.
 - **No headings in a body under about 15 lines.**
 - **Lists and tables that survive unwrapping:** each item wrapped at 72
   columns with its continuation lines indented under the item's text
   (a hanging indent), each table row on one line, and a blank line
   above and below either.
 - **Code words in backticks:** paths, identifiers, flags, commands.
+
+### A body over about 15 lines
+
+A body that needs more than about 15 lines once the drift is cut takes the shape the writing-hygiene skills give a long document, in place of the cap of about 4 paragraphs.
+Its budget is about 40 to 60 lines.
+It says why the change was made and what changed, and names the doc section for how the code works now rather than repeating it, as "Reference material" in "What to cut" says.
+A body that won't fit in 60 lines is either doing too much, and the commit splits, or holding reference material, which moves into the docs.
+
+- **The summary first:** a sentence or two of context, then what changed and why, so a reader can stop there (`writing-hygiene-progressive-disclosure`).
+- **`##` headings that read as the body's outline,** one per part of the change, such as `## Reading the plan` and `## Retrying a step` (`writing-hygiene-headings-as-outline`).
+- **A list for each run of three or more parallel things** (`writing-hygiene-prose-to-lists`).
+- **A table for things compared on the same properties,** each row under 72 characters (`writing-hygiene-tables-for-comparison`).
+- **Each section stated as what became true,** as "A commit is a delta" says, with no "This commit" (`writing-hygiene-declarative-statements`).
+- **An example only where a sentence alone would be unclear,** one for that behaviour, not one per case.
+
+### Keeping `##` lines through git
+
+Git reads a line starting with `#` as a comment when it cleans up a message the editor opened.
+Its default cleanup is `strip` whenever the editor opens, as in a plain `git commit`, `git commit --amend` without `--no-edit`, `git commit -e` and a reword or squash in `git rebase -i`, and `strip` deletes every `## Heading` line.
+Without the editor, as in `git commit -F <file>`, `git commit -m`, `git commit --amend --no-edit`, a cherry-pick or a rebase that only replays, the default is `whitespace`, which keeps them.
+
+- **Write a structured body to a file and commit it with `git commit -F <file>`**, or `git commit --amend -F <file>` to replace a message.
+- **Through the editor, pass `--cleanup=scissors`**, which keeps `#` lines above git's scissors line and drops git's own template below it, or set `commit.cleanup` to `scissors`.
+  `--cleanup=whitespace` in the editor keeps git's template comments in the message too.
+- **Or set `core.commentChar`** to a character no body line starts with, such as `;`.
+- **Check with `git log -1 --format=%B`** that each `##` line survived.
 
 ## Code references
 
@@ -206,7 +252,10 @@ came from; don't apply it from memory.
 - `git-workflow-curate-unpushed`: splitting or squashing commits before push, when a message is hard to write because the commit does too much.
 - `github-hygiene-pull-request-mirrors-commit`: the PR title and body mirror this commit message, so its 72-char subject and body rules carry over to the PR.
 - `markdown-hygiene-lists-headings-tables`: the list and table syntax a body's lists and tables use, so they render as meant on the PR.
+- `writing-hygiene-concrete-context`: the context a body opens with, and naming each file, command and flag instead of pointing at it.
 - `writing-hygiene-declarative-statements`: the snapshot-or-delta vocabulary, the before → after notation and the narration word list behind "a commit is a delta".
+- `writing-hygiene-headings-as-outline`: the `##` headings of a body over about 15 lines, read as its outline.
+- `writing-hygiene-progressive-disclosure`: the summary first, so a reader of a long body can stop after it.
 - `writing-hygiene-prose-to-lists`: rewriting a sentence that enumerates three or more items, or parallel options, as a list.
 - `writing-hygiene-refer-by-canonical-label`: naming a commit, pull request or file by its canonical label, and pointing at code with a pinned permalink instead of restating the diff.
 - `writing-hygiene-tables-for-comparison`: when a comparison goes in a table, and how to shape it.
