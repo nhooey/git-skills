@@ -6,8 +6,9 @@ description: |
   Skip the body when the subject says it all, but always write one for
   breaking, security, migration and revert commits. Names the common drift
   modes to cut from the body (diff paraphrase, test inventory, while-here
-  paragraph, audit walkthrough, narration filler) and caps the body at
-  about 4 paragraphs. Use whenever writing, amending or reviewing a commit
+  paragraph, audit walkthrough, narration filler, reference material)
+  and caps the body at about 4 paragraphs, or about 60 lines with
+  headings. Use whenever writing, amending or reviewing a commit
   message. Pair with git-hygiene-conventional-commits if the repo adopts
   that convention.
 tags: [style]
@@ -55,6 +56,7 @@ write or amend a commit message.
   landmines hit, and links to issues or discussions. For a fix, the
   previous behavior often carries the why in one clause: "Previously X;
   that broke Y."
+- **Open with context; name things.** The body's first sentence or two say what the project does and which part of it changed, for a reader new to the repository, and every file, command and flag is named, never pointed at (`writing-hygiene-concrete-context`).
 - **A commit is a delta.** The body states what is now true and why,
   as before → after where it helps (`timeout: 30s → 60s`), never the
   steps taken to get there. `writing-hygiene-declarative-statements`
@@ -118,6 +120,10 @@ Symptoms that the body has drifted into WHAT:
   because…", not "This commit fixes an issue where…". "X now does Y"
   is a valid delta and stays. Credit goes in a trailer
   (`Reported-by:`, `Co-authored-by:`), not prose.
+- **Reference material.** How the code works now (formats, JSON
+  shapes, rules, exit codes, example output) belongs in the docs. Name
+  the doc section; what the docs lack goes into them in the same
+  commit.
 
 **Aim for ≤4 body paragraphs.** Over that, the commit is usually
 either doing too much (split it — see `git-workflow-curate-unpushed`
@@ -126,6 +132,7 @@ diff / PR description (cut it). A change as big as adding a new
 public API knob with full test coverage typically lands in 3
 paragraphs: motivation, ruled-out alternative, one non-obvious
 implementation detail.
+A body that still needs more than about 15 lines once the drift is cut takes `##` headings that read as its outline, lists and tables instead, within about 40 to 60 lines (`writing-hygiene-headings-as-outline`).
 
 ## Shape the body for a reader who skims
 
@@ -147,6 +154,12 @@ the PR tooling unwraps each paragraph into one line. Shape it for both:
   (a hanging indent), each table row on one line, and a blank line
   above and below either.
 - **Code words in backticks:** paths, identifiers, flags, commands.
+- **`##` lines survive only without the editor:** git's default cleanup
+  strips `#` lines whenever the editor opens (`git commit`, `--amend`
+  without `--no-edit`, a rebase reword). Commit a body with headings
+  by `git commit -F <file>`, or `--cleanup=scissors` in the editor
+  (`whitespace` there keeps git's template too), and check it with
+  `git log -1 --format=%B`.
 
 ## Code references
 
@@ -206,7 +219,9 @@ came from; don't apply it from memory.
 - `git-workflow-curate-unpushed`: splitting or squashing commits before push, when a message is hard to write because the commit does too much.
 - `github-hygiene-pull-request-mirrors-commit`: the PR title and body mirror this commit message, so its 72-char subject and body rules carry over to the PR.
 - `markdown-hygiene-lists-headings-tables`: the list and table syntax a body's lists and tables use, so they render as meant on the PR.
+- `writing-hygiene-concrete-context`: the context a body opens with, and naming each thing instead of pointing at it.
 - `writing-hygiene-declarative-statements`: the snapshot-or-delta vocabulary, the before → after notation and the narration word list behind "a commit is a delta".
+- `writing-hygiene-headings-as-outline`: the `##` headings of a body over about 15 lines.
 - `writing-hygiene-prose-to-lists`: rewriting a sentence that enumerates three or more items, or parallel options, as a list.
 - `writing-hygiene-refer-by-canonical-label`: naming a commit, pull request or file by its canonical label, and pointing at code with a pinned permalink instead of restating the diff.
 - `writing-hygiene-tables-for-comparison`: when a comparison goes in a table, and how to shape it.
