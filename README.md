@@ -84,7 +84,7 @@ The flake's other apps take the same `--scope`:
 | `reconcile` | Installs or refreshes every skill in the flake and removes managed skills that aren't in it. |
 | `uninstall` | Removes the named skills, or every skill in the flake with no names. |
 | `reap` | Removes managed skills whose store paths have been garbage-collected, and orphan GC roots. |
-| `purge` | Removes every skill any `agent-skill-flake` installer put in the target directory (`--dry-run` lists them first). |
+| `purge` | Removes every skill any `agent-skills-nix` installer put in the target directory (`--dry-run` lists them first). |
 
 `flake.reconcileScript.<system>` is the `reconcile` command line at `--scope=project`, for another flake's dev shell to run.
 

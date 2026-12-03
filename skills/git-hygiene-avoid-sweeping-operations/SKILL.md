@@ -1,11 +1,6 @@
 ---
 name: git-hygiene-avoid-sweeping-operations
-description: |
-  Load before any git command that stages, commits, stashes, discards,
-  resets, cleans, deletes, prunes or pushes more than named paths or refs,
-  such as `git add -A`, `git reset --hard`, `git clean` or
-  `git branch -D`. Names the paths and refs instead, in a tree others may
-  share. For files outside git, `shell-hygiene-delete-named-paths`.
+description: "Load before any git command that stages, commits, stashes, discards, resets, cleans, deletes, prunes or pushes more than named paths or refs, such as `git add -A`, `git reset --hard`, `git clean` or `git branch -D`. Names the paths and refs instead, in a tree others may share. For files outside git, `shell-hygiene-delete-named-paths`."
 tags: [safety]
 allowed-tools:
   - Bash

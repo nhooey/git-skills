@@ -1,14 +1,6 @@
 ---
 name: git-hygiene-no-history-in-tracked-files
-description: |
-  Every file tracked in git states the current state; how it got there
-  goes in the commit message that made the change. Covers code comments,
-  READMEs and docs, skills (SKILL.md), plans, config and scripts: no
-  "added in v3.2", "this used to do X", "TODO remove after the
-  migration", dated rulings tables, quotes of who asked for a rule and
-  when, or "changed from X to Y" notes. CHANGELOG.md, release notes,
-  ADRs, decision logs and user migration guides are exempt. Use before
-  adding a historical note to any tracked file, and when reviewing one.
+description: "Every file tracked in git states the current state; how it got there goes in the commit message that made the change. Covers code comments, READMEs and docs, skills (SKILL.md), plans, config and scripts: no \"added in v3.2\", \"this used to do X\", \"TODO remove after the migration\", dated rulings tables, quotes of who asked for a rule and when, or \"changed from X to Y\" notes. CHANGELOG.md, release notes, ADRs, decision logs and user migration guides are exempt. Use before adding a historical note to any tracked file, and when reviewing one."
 tags: [style]
 allowed-tools:
   - Read

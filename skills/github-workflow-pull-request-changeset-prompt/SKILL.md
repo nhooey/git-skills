@@ -1,12 +1,6 @@
 ---
 name: github-workflow-pull-request-changeset-prompt
-description: |
-  Load on finishing a set of edits, before staging or committing. Asks
-  the user whether to stage, commit or follow up on the PR, rather than
-  deciding yourself. `git-workflow-push-mode` decides whether a push or
-  new PR is asked about; `coding-agent-questions-as-first-class-prompts`
-  has the general asking rules; `git-workflow-inspect-before-commit`
-  loads before the commit.
+description: Load on finishing a set of edits, before staging or committing. Asks the user whether to stage, commit or follow up on the PR, rather than deciding yourself. `git-workflow-push-mode` decides whether a push or new PR is asked about; `coding-agent-questions-as-first-class-prompts` has the general asking rules; `git-workflow-inspect-before-commit` loads before the commit.
 tags: [agent, interactive]
 allowed-tools:
   - Bash

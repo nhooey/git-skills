@@ -1,11 +1,6 @@
 ---
 name: github-policy-auto-delete-merged-branches
-description: |
-  Enable GitHub's `delete_branch_on_merge` repository setting, so a PR's
-  head branch is deleted when the PR merges, with one `gh api` PATCH per
-  repo and a check that it took. Use when creating a new GitHub repo,
-  setting one up alongside a default-branch ruleset, or when merged
-  branches are piling up on the remote.
+description: "Enable GitHub's `delete_branch_on_merge` repository setting, so a PR's head branch is deleted when the PR merges, with one `gh api` PATCH per repo and a check that it took. Use when creating a new GitHub repo, setting one up alongside a default-branch ruleset, or when merged branches are piling up on the remote."
 tags: [setup]
 allowed-tools:
   - Bash

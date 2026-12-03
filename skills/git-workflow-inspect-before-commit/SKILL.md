@@ -1,12 +1,6 @@
 ---
 name: git-workflow-inspect-before-commit
-description: |
-  Load before every `git commit`, ahead of staging. Inspects the working
-  tree, stages only what belongs and reviews the cached diff for secrets,
-  debug logging and formatting churn. For sweeping staging commands,
-  `git-hygiene-avoid-sweeping-operations`; for the message,
-  `git-hygiene-commit-message-format`; for whether to commit,
-  `github-workflow-pull-request-changeset-prompt`.
+description: "Load before every `git commit`, ahead of staging. Inspects the working tree, stages only what belongs and reviews the cached diff for secrets, debug logging and formatting churn. For sweeping staging commands, `git-hygiene-avoid-sweeping-operations`; for the message, `git-hygiene-commit-message-format`; for whether to commit, `github-workflow-pull-request-changeset-prompt`."
 tags: [workflow, safety]
 allowed-tools:
   - Bash

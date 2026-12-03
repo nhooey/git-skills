@@ -1,17 +1,6 @@
 ---
 name: git-workflow-tidy-worktrees
-description: |
-  Tidy a repo's git worktrees with the `worktrees` program: `status` to see
-  them, `sweep` to list what would go and `sweep --apply` to remove it,
-  `finish` for one worktree, `clean --apply` to drop the build output of one
-  that stays. Covers when to tidy, what to do when a build is refused for
-  disk space, stale and personal locks, and what never goes without the
-  user's word: uncommitted changes, unlanded commits, stashes and gitignored
-  files nothing regenerates, and how each is archived under one backup
-  directory, each level of which has a README, before anything whose content
-  isn't provably elsewhere is removed. Use after a branch lands, at the end
-  of a job that made worktrees, when a build is refused below the disk
-  floor, and when the user asks what worktrees are lying around.
+description: "Tidy a repo's git worktrees with the `worktrees` program: `status` to see them, `sweep` to list what would go and `sweep --apply` to remove it, `finish` for one worktree, `clean --apply` to drop the build output of one that stays. Covers when to tidy, what to do when a build is refused for disk space, stale and personal locks, and what never goes without the user's word: uncommitted changes, unlanded commits, stashes and gitignored files nothing regenerates, and how each is archived under one backup directory, each level of which has a README, before anything whose content isn't provably elsewhere is removed. Use after a branch lands, at the end of a job that made worktrees, when a build is refused below the disk floor, and when the user asks what worktrees are lying around."
 tags: [workflow, interactive, safety]
 allowed-tools:
   - Bash
@@ -167,7 +156,7 @@ git branch --delete <name>
 
 Never with `--force` or `-D`: git then refuses a dirty tree and an
 unmerged branch, which are the cases to bring to the user. Tell the user
-the program comes from the nix-worktrees repository, as the `worktrees`
+the program comes from the git-worktree-manager repository, as the `worktrees`
 package of its flake, or run as `python3 -m worktrees` from a clone.
 
 ## Preference keys

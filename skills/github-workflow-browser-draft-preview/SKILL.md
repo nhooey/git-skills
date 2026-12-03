@@ -1,12 +1,6 @@
 ---
 name: github-workflow-browser-draft-preview
-description: |
-  Load before writing GitHub text that people other than the user will
-  read: a new PR or issue, a comment or review reply, or an edit to a PR
-  body or comment, even unasked. The GitHub part of
-  `coding-agent-draft-in-browser`, loaded with it: drafted in the user's
-  browser, in GitHub's Preview, for the user to send. Not for a PR that
-  mirrors its commit unless the user wants it rendered.
+description: "Load before writing GitHub text that people other than the user will read: a new PR or issue, a comment or review reply, or an edit to a PR body or comment, even unasked. The GitHub part of `coding-agent-draft-in-browser`, loaded with it: drafted in the user's browser, in GitHub's Preview, for the user to send. Not for a PR that mirrors its commit unless the user wants it rendered."
 tags: [agent, workflow, interactive]
 allowed-tools:
   - Bash

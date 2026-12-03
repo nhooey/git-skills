@@ -1,16 +1,6 @@
 ---
 name: git-hygiene-commit-message-format
-description: |
-  Format commit messages with a subject under 72 chars, a blank line after
-  it, and a body wrapped at 72 chars that explains why rather than what.
-  Skip the body when the subject says it all, but always write one for
-  breaking, security, migration and revert commits. Names the common drift
-  modes to cut from the body (diff paraphrase, test inventory, while-here
-  paragraph, audit walkthrough, narration filler, reference material)
-  and caps the body at about 4 paragraphs, or about 60 lines with
-  headings. Use whenever writing, amending or reviewing a commit
-  message. Pair with git-hygiene-conventional-commits if the repo adopts
-  that convention.
+description: "Format commit messages with a subject under 72 chars, a blank line after it, and a body wrapped at 72 chars that explains why rather than what. Skip the body when the subject says it all, but always write one for breaking, security, migration and revert commits. Names the common drift modes to cut from the body (diff paraphrase, test inventory, while-here paragraph, audit walkthrough, narration filler, reference material) and caps the body at about 4 paragraphs, or about 60 lines with headings. Use whenever writing, amending or reviewing a commit message. Pair with git-hygiene-conventional-commits if the repo adopts that convention."
 tags: [style]
 allowed-tools:
   - Bash

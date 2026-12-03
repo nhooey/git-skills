@@ -1,16 +1,6 @@
 ---
 name: github-workflow-repo-activity
-description: |
-  List what one GitHub user did on one repository since a given time
-  (comments, review comments, reviews, merges they performed, PRs and
-  issues they opened, closed or retitled, commits they pushed directly
-  to a branch or onto a PR, branches they created or deleted), merged
-  into one time-sorted list. Run the bundled `github-repo-activity.py`
-  (Python stdlib, reads through `gh api`). Use for "what has <user> done
-  on <repo> since <time>", checking whether a maintainer replied, merged
-  or reviewed, or catching up on a repo after time away. Don't use the
-  GitHub Events API for this: it truncates, lags, misattributes merges
-  and drops pushes.
+description: "List what one GitHub user did on one repository since a given time (comments, review comments, reviews, merges they performed, PRs and issues they opened, closed or retitled, commits they pushed directly to a branch or onto a PR, branches they created or deleted), merged into one time-sorted list. Run the bundled `github-repo-activity.py` (Python stdlib, reads through `gh api`). Use for \"what has <user> done on <repo> since <time>\", checking whether a maintainer replied, merged or reviewed, or catching up on a repo after time away. Don't use the GitHub Events API for this: it truncates, lags, misattributes merges and drops pushes."
 tags: [workflow, reference]
 allowed-tools:
   - Bash

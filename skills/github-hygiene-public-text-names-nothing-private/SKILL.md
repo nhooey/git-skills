@@ -1,13 +1,6 @@
 ---
 name: github-hygiene-public-text-names-nothing-private
-description: |
-  Load before writing text that goes somewhere public: a public
-  repository's files, commits, PR titles and bodies, issues, comments,
-  release notes or gists. That text never names a private repository or
-  a person's private configuration, nor a local path under a home
-  directory. Check a repository's visibility with `gh repo view` before
-  naming it, and scan the diff, commit messages and PR body before
-  pushing to or opening a PR on a public repository.
+description: "Load before writing text that goes somewhere public: a public repository's files, commits, PR titles and bodies, issues, comments, release notes or gists. That text never names a private repository or a person's private configuration, nor a local path under a home directory. Check a repository's visibility with `gh repo view` before naming it, and scan the diff, commit messages and PR body before pushing to or opening a PR on a public repository."
 tags: [safety]
 allowed-tools:
   - Bash

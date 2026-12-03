@@ -1,12 +1,6 @@
 ---
 name: github-hygiene-refer-to-issues-and-pull-requests
-description: >-
-  Load before mentioning a GitHub issue, PR, commit or branch in a report,
-  issue, PR body, review, commit message or reply. Gives the linked label
-  format, with titles fetched, not guessed, and a branch only after its
-  PR. For files, people and other things,
-  `writing-hygiene-refer-by-canonical-label`; for a PR's status line or
-  table, `github-workflow-pull-request-status-line`.
+description: "Load before mentioning a GitHub issue, PR, commit or branch in a report, issue, PR body, review, commit message or reply. Gives the linked label format, with titles fetched, not guessed, and a branch only after its PR. For files, people and other things, `writing-hygiene-refer-by-canonical-label`; for a PR's status line or table, `github-workflow-pull-request-status-line`."
 tags: [style]
 ---
 

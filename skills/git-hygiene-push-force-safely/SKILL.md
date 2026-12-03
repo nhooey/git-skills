@@ -1,11 +1,6 @@
 ---
 name: git-hygiene-push-force-safely
-description: |
-  Force-push only with `git push --force-with-lease`, never plain
-  `git push --force` or `-f`. The lease rejects the push if the remote tip
-  changed since your last fetch, so a collaborator's commits aren't
-  silently clobbered; `--force-if-includes` also covers a background fetch.
-  Use whenever about to force-push.
+description: "Force-push only with `git push --force-with-lease`, never plain `git push --force` or `-f`. The lease rejects the push if the remote tip changed since your last fetch, so a collaborator's commits aren't silently clobbered; `--force-if-includes` also covers a background fetch. Use whenever about to force-push."
 tags: [safety]
 allowed-tools:
   - Bash

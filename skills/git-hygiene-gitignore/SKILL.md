@@ -1,11 +1,6 @@
 ---
 name: git-hygiene-gitignore
-description: |
-  Anchor `.gitignore` patterns with a leading `/` when they only apply at
-  one location. Keep personal and editor droppings (`.idea/`, `.DS_Store`)
-  out of a project `.gitignore`; they go in the user's global excludes
-  file. Compress patterns to fewer lines, but avoid over-broadening. Use
-  when editing or reviewing any project `.gitignore`.
+description: "Anchor `.gitignore` patterns with a leading `/` when they only apply at one location. Keep personal and editor droppings (`.idea/`, `.DS_Store`) out of a project `.gitignore`; they go in the user's global excludes file. Compress patterns to fewer lines, but avoid over-broadening. Use when editing or reviewing any project `.gitignore`."
 tags: [style]
 allowed-tools:
   - Bash

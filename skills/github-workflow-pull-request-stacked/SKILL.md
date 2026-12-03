@@ -1,20 +1,6 @@
 ---
 name: github-workflow-pull-request-stacked
-description: |
-  Submit a chain of dependent PRs on GitHub, picking the tool by case:
-  GitHub's own stacked PRs (`gh stack`) for a same-repo linear chain,
-  Graphite (`gt`) for branching stacks or users already on it, and
-  plain git for forks. Covers three cases: (a) repos you control, with
-  `gh stack submit`, merging the top PR or queueing the stack, and `gh stack
-  sync`; (b) upstream fork-only, where native stacks don't reach, so
-  draft status and `Depends on` notes gate merge order and
-  `git rebase --update-refs` restacks; (c) upstream with a topic-branch
-  push grant, using `gh stack` or `gt submit --stack` under the required
-  branch prefix. Also covers adopting a hand-built stack into
-  `gh stack`, flags for agent sessions, and what to do where
-  force-pushing PR branches isn't allowed. Use when the user mentions
-  stacked PRs, dependent PRs, `gh stack` or `gt`, or asks how to keep
-  child-PR diffs small while parents are in flight.
+description: "Submit a chain of dependent PRs on GitHub, picking the tool by case: GitHub's own stacked PRs (`gh stack`) for a same-repo linear chain, Graphite (`gt`) for branching stacks or users already on it, and plain git for forks. Covers three cases: (a) repos you control, with `gh stack submit`, merging the top PR or queueing the stack, and `gh stack sync`; (b) upstream fork-only, where native stacks don't reach, so draft status and `Depends on` notes gate merge order and `git rebase --update-refs` restacks; (c) upstream with a topic-branch push grant, using `gh stack` or `gt submit --stack` under the required branch prefix. Also covers adopting a hand-built stack into `gh stack`, flags for agent sessions, and what to do where force-pushing PR branches isn't allowed. Use when the user mentions stacked PRs, dependent PRs, `gh stack` or `gt`, or asks how to keep child-PR diffs small while parents are in flight."
 tags: [workflow, team-stance, reference]
 allowed-tools:
   - Bash

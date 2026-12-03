@@ -1,13 +1,6 @@
 ---
 name: git-workflow-curate-unpushed
-description: |
-  Curate local history before pushing: squash noise commits ("fix typo",
-  "oops", trial-and-error iterations) into their parent, and amend forward
-  into existing unpushed commits rather than stacking "fix the previous
-  commit" commits, keeping any real lesson in a commit body or code
-  comment. Ships a non-blocking hook that lists noise subjects on `git
-  push`. Use before pushing a feature branch, and when making a follow-up
-  change to an unpushed commit.
+description: "Curate local history before pushing: squash noise commits (\"fix typo\", \"oops\", trial-and-error iterations) into their parent, and amend forward into existing unpushed commits rather than stacking \"fix the previous commit\" commits, keeping any real lesson in a commit body or code comment. Ships a non-blocking hook that lists noise subjects on `git push`. Use before pushing a feature branch, and when making a follow-up change to an unpushed commit."
 tags: [workflow, style]
 allowed-tools:
   - Bash
