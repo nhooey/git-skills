@@ -220,7 +220,7 @@ open_pr() {
   open_pr "$(cat "$BATS_TEST_TMPDIR/body")"
   run bash "$script" check
   [ "$status" -eq 0 ]
-  [[ "$output" == *"lists three or more items in one sentence"*"writing-hygiene-prose-to-lists"*'"It covers the reader, the writer, the queue and the cache."'* ]]
+  [[ "$output" == *"lists three or more items in one sentence"*"writing-hygiene-information-shape"*'"It covers the reader, the writer, the queue and the cache."'* ]]
 
   mkdir -p .agents/skills
   printf -- '- Prose list warning: off\n' >.agents/skills/github-hygiene-pull-request-mirrors-commit.preferences.md

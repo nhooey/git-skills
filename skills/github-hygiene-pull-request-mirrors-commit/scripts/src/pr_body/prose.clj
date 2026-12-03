@@ -1,7 +1,7 @@
 (ns pr-body.prose
   "Finds sentences in a commit body's paragraphs that list three or more
   items with two or more commas, `X, Y, Z and W` or `X, Y, and Z`, which
-  `writing-hygiene-prose-to-lists` would write as a list. A heuristic:
+  `writing-hygiene-information-shape` would write as a list. A heuristic:
   `check` only warns about them.
 
   Only top-level paragraphs are read, never list items, tables or code,
@@ -109,4 +109,4 @@
   (vec (for [c commits
              s (listing-sentences (:body-md c))]
          (str (subs (:sha c) 0 (min 7 (count (:sha c)))) " lists three or more items in one sentence; "
-              "write them as a `-` list (writing-hygiene-prose-to-lists): \"" s "\""))))
+              "write them as a `-` list (writing-hygiene-information-shape): \"" s "\""))))

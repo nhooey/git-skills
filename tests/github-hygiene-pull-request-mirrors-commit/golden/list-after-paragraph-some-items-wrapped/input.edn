@@ -13,7 +13,7 @@ sources/aggregated and sources/combinations locks:
 - git-skills to 15485a1, nhooey/git-skills#146
 - software-design-skills to ba73ded and writing-skills to 8a453dc,
   which move one-list-element-per-line to writing-skills as
-  writing-hygiene-line-breaks-for-reading
+  code-hygiene-line-breaks-for-reading
   (nhooey/software-design-skills#23, nhooey/writing-skills#35);
   nothing here named the old skill
 - skill-authoring-skills to 12d31ec, nhooey/skill-authoring-skills#14,

@@ -28,7 +28,7 @@ commit's own text. Run on the commit bodies in `tests/github-hygiene-pull-reques
   reads a table that follows a paragraph directly as paragraph text,
   where GitHub renders a table.
 - **`cmark-gfm --to commonmark`** escapes every `_`, `*`, `[` and `#`
-  in text, as in `snake\_case` and `\#4`, which `markdown-hygiene-escape-reserved-characters`
+  in text, as in `snake\_case` and `\#4`, which `markdown-hygiene-syntax`
   forbids.
 - **commonmark-java's `MarkdownRenderer`** needs a JVM
   (`build-pr-body-program-as-native-jvm-binary`), and isn't the parser
