@@ -132,7 +132,7 @@ diff / PR description (cut it). A change as big as adding a new
 public API knob with full test coverage typically lands in 3
 paragraphs: motivation, ruled-out alternative, one non-obvious
 implementation detail.
-A body that still needs more than about 15 lines once the drift is cut takes `##` headings that read as its outline, lists and tables instead, within about 40 to 60 lines (`writing-hygiene-headings-as-outline`).
+A body that still needs more than about 15 lines once the drift is cut takes `##` headings that read as its outline, lists and tables instead, within about 40 to 60 lines (`writing-hygiene-hierarchy-and-grouping`).
 
 ## Shape the body for a reader who skims
 
@@ -143,11 +143,11 @@ the PR tooling unwraps each paragraph into one line. Shape it for both:
   why; detail follows for whoever reads on.
 - **Enumerations as lists:** a body that enumerates three or more
   items, or parallel options, uses a `-` list rather than one sentence
-  of commas (`writing-hygiene-prose-to-lists`), nested where the items
+  of commas (`writing-hygiene-information-shape`), nested where the items
   have a hierarchy, with the list syntax of
-  `markdown-hygiene-lists-headings-tables`.
+  `markdown-hygiene-syntax`.
 - **Comparisons as tables:** options weighed against the same criteria
-  go in a table (`writing-hygiene-tables-for-comparison`).
+  go in a table (`writing-hygiene-information-shape`).
 - **No headings in a body under about 15 lines.**
 - **Lists and tables that survive unwrapping:** each item wrapped at 72
   columns with its continuation lines indented under the item's text
@@ -218,10 +218,9 @@ came from; don't apply it from memory.
 - `git-hygiene-conventional-commits`: the `type(scope): subject` prefix to pair with this format when the repo has adopted Conventional Commits.
 - `git-workflow-curate-unpushed`: splitting or squashing commits before push, when a message is hard to write because the commit does too much.
 - `github-hygiene-pull-request-mirrors-commit`: the PR title and body mirror this commit message, so its 72-char subject and body rules carry over to the PR.
-- `markdown-hygiene-lists-headings-tables`: the list and table syntax a body's lists and tables use, so they render as meant on the PR.
+- `markdown-hygiene-syntax`: the list and table syntax a body's lists and tables use, so they render as meant on the PR.
 - `writing-hygiene-concrete-context`: the context a body opens with, and naming each thing instead of pointing at it.
 - `writing-hygiene-declarative-statements`: the snapshot-or-delta vocabulary, the before → after notation and the narration word list behind "a commit is a delta".
-- `writing-hygiene-headings-as-outline`: the `##` headings of a body over about 15 lines.
-- `writing-hygiene-prose-to-lists`: rewriting a sentence that enumerates three or more items, or parallel options, as a list.
+- `writing-hygiene-hierarchy-and-grouping`: the `##` headings of a body over about 15 lines.
+- `writing-hygiene-information-shape`: rewriting a sentence that enumerates three or more items, or parallel options, as a list, and putting comparisons in a table.
 - `writing-hygiene-refer-by-canonical-label`: naming a commit, pull request or file by its canonical label, and pointing at code with a pinned permalink instead of restating the diff.
-- `writing-hygiene-tables-for-comparison`: when a comparison goes in a table, and how to shape it.

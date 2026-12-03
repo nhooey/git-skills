@@ -54,4 +54,4 @@
 (deftest warnings
   (let [[w] (prose/warnings [(commit "abcdef0123" "It drops a, b, c and d.")])]
     (is (str/starts-with? w "abcdef0 lists three or more items"))
-    (is (str/includes? w "writing-hygiene-prose-to-lists"))))
+    (is (str/includes? w "writing-hygiene-information-shape"))))

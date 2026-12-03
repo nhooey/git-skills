@@ -118,9 +118,9 @@ structure the PR renders, as `git-hygiene-commit-message-format` says:
 
 - **An enumeration of three or more items, or parallel options,** is a
   `-` list, nested where there's a hierarchy
-  (`writing-hygiene-prose-to-lists`), with the list syntax of
-  `markdown-hygiene-lists-headings-tables`.
-- **A comparison** is a table (`writing-hygiene-tables-for-comparison`).
+  (`writing-hygiene-information-shape`), with the list syntax of
+  `markdown-hygiene-syntax`.
+- **A comparison** is a table (`writing-hygiene-information-shape`).
 
 The script keeps flat and nested lists, hanging-indent continuation
 lines and tables intact as it unwraps, and `check` warns, without
@@ -360,8 +360,7 @@ came from; don't apply it from memory.
 - `github-hygiene-single-commit-pull-requests`: decides whether a PR may hold several commits, and squashes one that may not.
 - `github-workflow-pull-request-stacked`: a PR based on another branch is always in a linked GitHub stack, which `sync` links and `check` checks.
 - `github-workflow-pull-request-watcher`: the background Monitor that watches the PR's checks, comments and state after a push.
-- `markdown-hygiene-lists-headings-tables`: the list and table syntax the commit body, and so the PR body, uses.
+- `markdown-hygiene-syntax`: the list and table syntax the commit body, and so the PR body, uses.
 - `writing-hygiene-concrete-context`: the commit body, and so the PR body, opens with the context a reader new to the project needs and names each thing it mentions.
-- `writing-hygiene-prose-to-lists`: a sentence enumerating three or more items becomes a list, which `check` warns about.
+- `writing-hygiene-information-shape`: a sentence enumerating three or more items becomes a list, which `check` warns about, and a comparison in the body goes in a table.
 - `writing-hygiene-refer-by-canonical-label`: a commit is named by its subject, its canonical label, in a multi-commit synthesis.
-- `writing-hygiene-tables-for-comparison`: a comparison in the body goes in a table.
