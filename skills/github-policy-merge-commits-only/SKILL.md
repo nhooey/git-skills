@@ -1,12 +1,6 @@
 ---
 name: github-policy-merge-commits-only
-description: |
-  Configure a GitHub repository so every pull request lands as an
-  explicit merge commit, with squash and rebase merges disabled. The
-  merge commit is a clean revert point (`git revert -m 1`), and the
-  branch's commits stay for `git log --first-parent` and `git blame`.
-  Use when creating a GitHub repository or auditing its merge settings,
-  unless the team prefers squash-merge.
+description: Configure a GitHub repository so every pull request lands as an explicit merge commit, with squash and rebase merges disabled. The merge commit is a clean revert point (`git revert -m 1`), and the branch's commits stay for `git log --first-parent` and `git blame`. Use when creating a GitHub repository or auditing its merge settings, unless the team prefers squash-merge.
 tags: [setup, team-stance]
 allowed-tools:
   - Bash

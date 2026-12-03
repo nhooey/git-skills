@@ -1,20 +1,6 @@
 ---
 name: github-workflow-pull-request-watcher
-description: |
-  Watch an open pull request in the background and react to each event.
-  The bundled `pull-request-monitor.sh`, armed as a background Monitor,
-  polls check runs, issue comments, review-thread comments and PR state
-  and emits one line per change; the agent reacts by event: a red check
-  means reading its log, a comment from the session's user is a chat
-  instruction, and a merge or close triggers the clean-up the project's
-  preferences file names, asked once and saved there. The Monitor lasts
-  at most 30 minutes, so the agent re-arms it at each expiry with
-  `--quiet-initial`, which reports only what changed. After a push to a
-  branch with an open PR, the `pull-request-sync-check.sh` hook from
-  `github-hygiene-pull-request-mirrors-commit` reminds the session to
-  arm it. Use after a push to a PR branch, on resuming a session with an
-  open PR and no watcher, when a watched PR changes state, and when its
-  Monitor expires.
+description: "Watch an open pull request in the background and react to each event. The bundled `pull-request-monitor.sh`, armed as a background Monitor, polls check runs, issue comments, review-thread comments and PR state and emits one line per change; the agent reacts by event: a red check means reading its log, a comment from the session's user is a chat instruction, and a merge or close triggers the clean-up the project's preferences file names, asked once and saved there. The Monitor lasts at most 30 minutes, so the agent re-arms it at each expiry with `--quiet-initial`, which reports only what changed. After a push to a branch with an open PR, the `pull-request-sync-check.sh` hook from `github-hygiene-pull-request-mirrors-commit` reminds the session to arm it. Use after a push to a PR branch, on resuming a session with an open PR and no watcher, when a watched PR changes state, and when its Monitor expires."
 tags: [agent, workflow]
 allowed-tools:
   - Bash

@@ -1,12 +1,6 @@
 ---
 name: git-hygiene-branch-naming
-description: |
-  Name branches long, descriptive, dash-separated and autocomplete-friendly:
-  `rate-limit-cache-eviction` over `fix-rl` or `2026-04-task-1234`. Date
-  prefixes, bare ticket numbers and counter suffixes are out, because they
-  push the topic word past where autocomplete reaches it first. A branch
-  for a rename is named after the new name, not the one going away. Use
-  when creating a new branch or renaming an existing one.
+description: "Name branches long, descriptive, dash-separated and autocomplete-friendly: `rate-limit-cache-eviction` over `fix-rl` or `2026-04-task-1234`. Date prefixes, bare ticket numbers and counter suffixes are out, because they push the topic word past where autocomplete reaches it first. A branch for a rename is named after the new name, not the one going away. Use when creating a new branch or renaming an existing one."
 tags: [style]
 allowed-tools:
   - Bash
@@ -58,7 +52,7 @@ for the name that exists now; the old one leads nowhere.
 
 The same holds for a branch that follows someone else's rename, such
 as a lock bump in a downstream repo: name it after the new upstream
-name the bump brings in (`bump-skillspkgs-for-pull-request-lifecycle`),
+name the bump brings in (`bump-agent-skills-nixpkgs-for-pull-request-lifecycle`),
 not the old one being phased out.
 
 ## Read your branch list before opening the PR

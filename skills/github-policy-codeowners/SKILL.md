@@ -1,11 +1,6 @@
 ---
 name: github-policy-codeowners
-description: |
-  Set up `.github/CODEOWNERS` so the right reviewer is requested on each
-  PR, then turn on `require_code_owner_review` in the default-branch
-  ruleset once owners are defined. Use when more than one person can merge
-  to the default branch, when onboarding a second contributor with merge
-  rights, or when auditing a repo's review requirements.
+description: "Set up `.github/CODEOWNERS` so the right reviewer is requested on each PR, then turn on `require_code_owner_review` in the default-branch ruleset once owners are defined. Use when more than one person can merge to the default branch, when onboarding a second contributor with merge rights, or when auditing a repo's review requirements."
 tags: [setup]
 allowed-tools:
   - Bash

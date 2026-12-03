@@ -1,12 +1,6 @@
 ---
 name: github-policy-no-hosted-ci
-description: |
-  Keep hosted CI out of a GitHub repository: no `.github/workflows/`, no
-  `garnix.yaml`, no other hosted CI config. `nix flake check` is the test,
-  run locally before every push, and a pull request with no check runs is
-  expected. A repository that exists to benchmark CI is exempt. Use when
-  creating a repository, adding tests or a release step, auditing a
-  repository's CI config, or wondering why a PR has no checks.
+description: "Keep hosted CI out of a GitHub repository: no `.github/workflows/`, no `garnix.yaml`, no other hosted CI config. `nix flake check` is the test, run locally before every push, and a pull request with no check runs is expected. A repository that exists to benchmark CI is exempt. Use when creating a repository, adding tests or a release step, auditing a repository's CI config, or wondering why a PR has no checks."
 tags: [setup, team-stance]
 allowed-tools:
   - Bash

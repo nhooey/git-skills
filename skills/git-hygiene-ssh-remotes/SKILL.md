@@ -1,10 +1,6 @@
 ---
 name: git-hygiene-ssh-remotes
-description: |
-  Use SSH remotes (`git@github.com:owner/repo.git`) over HTTPS. SSH
-  avoids per-push username and token prompts when `ssh-agent` is loaded;
-  HTTPS needs a credential helper or repeats the prompts. Use when adding
-  a remote, cloning a repo, or hitting credential prompts.
+description: "Use SSH remotes (`git@github.com:owner/repo.git`) over HTTPS. SSH avoids per-push username and token prompts when `ssh-agent` is loaded; HTTPS needs a credential helper or repeats the prompts. Use when adding a remote, cloning a repo, or hitting credential prompts."
 tags: [setup, style]
 allowed-tools:
   - Bash

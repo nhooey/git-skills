@@ -1,12 +1,6 @@
 ---
 name: github-workflow-pull-request-status-line
-description: |
-  Load when a reply reports on pull requests (on creating one, each
-  Monitor event, before and after a push, label or merge, listing
-  several, reacting to PR comments) or names any PR or issue, which then
-  opens with a References list. Live status lines, a table for a set,
-  comment blocks. For the inline label,
-  `github-hygiene-refer-to-issues-and-pull-requests`.
+description: Load when a reply reports on pull requests (on creating one, each Monitor event, before and after a push, label or merge, listing several, reacting to PR comments) or names any PR or issue, which then opens with a References list. Live status lines, a table for a set, comment blocks. For the inline label, `github-hygiene-refer-to-issues-and-pull-requests`.
 tags: [agent, style]
 allowed-tools:
   - Bash
@@ -87,7 +81,7 @@ Example, a session's merged work across three repos:
 
 ```
 pull-request-table.sh \
-  --repo nhooey/skillspkgs --repo nhooey/agent-skill-flake --repo nhooey/git-skills \
+  --repo nhooey/agent-skills-nixpkgs --repo nhooey/agent-skills-nix --repo nhooey/git-skills \
   --state merged --limit 10
 ```
 

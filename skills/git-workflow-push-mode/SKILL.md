@@ -1,16 +1,6 @@
 ---
 name: git-workflow-push-mode
-description: |
-  Know which push workflow a repo uses before pushing to it: Mode 1 (direct
-  to main), Mode 2 (PRs always, never push main) or Mode 3 (ask each time).
-  On the first push of a session, read the mode from the project's tracked
-  preferences file, `.agents/skills/git-workflow-push-mode.preferences.md`;
-  if it names none, ask the user once, with a `gh pr list` detection probe
-  to recommend a mode and follow-up questions for pushing from a feature
-  branch in Mode 1 or Mode 2, and save the answer in that file so future
-  sessions don't ask again. In Mode 2 the agent opens the PR and stops; the
-  user merges. Use before the first push of a session to any repo, and
-  whenever the user asks to switch push modes.
+description: "Know which push workflow a repo uses before pushing to it: Mode 1 (direct to main), Mode 2 (PRs always, never push main) or Mode 3 (ask each time). On the first push of a session, read the mode from the project's tracked preferences file, `.agents/skills/git-workflow-push-mode.preferences.md`; if it names none, ask the user once, with a `gh pr list` detection probe to recommend a mode and follow-up questions for pushing from a feature branch in Mode 1 or Mode 2, and save the answer in that file so future sessions don't ask again. In Mode 2 the agent opens the PR and stops; the user merges. Use before the first push of a session to any repo, and whenever the user asks to switch push modes."
 tags: [workflow, interactive, team-stance]
 allowed-tools:
   - Bash

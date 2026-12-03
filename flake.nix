@@ -20,12 +20,12 @@
       url = "github:nhooey/agent-plugins-nixpkgs";
       flake = false;
     };
-    # `agent-skill-flake` is the builder library, not a skill — it turns skill
+    # `agent-skills-nix` is the builder library, not a skill — it turns skill
     # directories into installable flakes and aggregates them, and also exports
     # `flakeModules.devshellSkills` (which bundles numtide/devshell), so this
     # flake needs no `devshell` input of its own.
-    agent-skill-flake = {
-      url = "github:nhooey/agent-skill-flake";
+    agent-skills-nix = {
+      url = "github:nhooey/agent-skills-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -34,14 +34,14 @@
     {
       nixpkgs,
       flake-parts,
-      agent-skill-flake,
+      agent-skills-nix,
       ...
     }@inputs:
     let
       # The skills this repo outputs: every skill under ./skills built into
       # per-skill packages (consumed by `packs`/`mkEnv` below) plus the base
       # install/preview apps.
-      base = agent-skill-flake.lib.mkAllSkillsFlake {
+      base = agent-skills-nix.lib.mkAllSkillsFlake {
         inherit nixpkgs;
         source = import ./source.nix;
         skillsDir = ./skills;
@@ -144,17 +144,17 @@
         ];
       };
 
-      # Build an `agent-skill-flake.lib.mkSkillsEnv` for one (packName,
+      # Build an `agent-skills-nix.lib.mkSkillsEnv` for one (packName,
       # skillNames) pair. The env keeps the same `nix run`/`nix build`
       # UX as a plain `symlinkJoin`, but also carries the
       # `passthru.isFlakeSkillsEnv` + `flakeSkillsEnv` records that
-      # `programs.agent-skill-flake.skills` needs to expand the env back
+      # `programs.agent-skills-nix.skills` needs to expand the env back
       # into per-skill records on home-manager activation.
       # A pack list is bare skill names; `base.bySkillName` indexes the
       # per-skill drvs by that stable identity, independent of the key namespace.
       mkEnv =
         system: packName: skillNames:
-        agent-skill-flake.lib.mkSkillsEnv {
+        agent-skills-nix.lib.mkSkillsEnv {
           pkgs = nixpkgs.legacyPackages.${system};
           name = packName;
           skills = builtins.map (n: base.bySkillName.${system}.${n}) skillNames;
@@ -188,17 +188,17 @@
         # stock motd, the install-skills startup that reconciles the runtime
         # skills-devshell/ sub-flake, the ci/dev/maintenance command trio, and
         # the reap-skills/update-skills-devshell pair). Configured via the
-        # `agent-skill-flake.devshellSkills` options block below.
-        inputs.agent-skill-flake.flakeModules.devshellSkills
+        # `agent-skills-nix.devshellSkills` options block below.
+        inputs.agent-skills-nix.flakeModules.devshellSkills
         inputs.treefmt-nix.flakeModule
       ];
 
       # git-skills keeps the stock banner ("🚀 Entering git-skills dev shell"),
       # so only `name` is set — the module generates the motd from it.
-      agent-skill-flake.devshellSkills.name = "git-skills";
+      agent-skills-nix.devshellSkills.name = "git-skills";
 
       # Expose the declarative reconcile one-liner (system -> shell snippet at
-      # --scope=project) so consumers like skillspkgs' dev shell can install
+      # --scope=project) so consumers like agent-skills-nixpkgs' dev shell can install
       # this pack with the same idiom the aggregate flakes use, instead of
       # reaching into apps.reconcile.program and appending the scope flag.
       flake.reconcileScript = base.reconcileScript;
@@ -280,7 +280,7 @@
           # `default` alias and the owner-wide `agent-skills-nhooey-all`
           # aggregate. That owner-`all` is unresolvable — no single repo holds
           # all of nhooey's skills — and collides across every nhooey repo under
-          # skillspkgs / nur-packages' last-write-wins `//` merge, so strip both
+          # agent-skills-nixpkgs / nur-packages' last-write-wins `//` merge, so strip both
           # and expose only the `agent-skill-nhooey-*` per-skill keys plus the
           # owner+topic packs below.
           packages =

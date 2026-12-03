@@ -1,10 +1,6 @@
 ---
 name: git-hygiene-conventional-commits
-description: |
-  Load when writing or reviewing a commit in a repository whose `git log`
-  already uses `type(scope): subject`, or whose team adopted Conventional
-  Commits. Gives the subject format and the breaking-change markers. Not
-  otherwise; the repository's own convention comes first.
+description: "Load when writing or reviewing a commit in a repository whose `git log` already uses `type(scope): subject`, or whose team adopted Conventional Commits. Gives the subject format and the breaking-change markers. Not otherwise; the repository's own convention comes first."
 tags: [style, team-stance]
 allowed-tools:
   - Bash

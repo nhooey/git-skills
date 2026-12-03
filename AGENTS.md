@@ -6,7 +6,7 @@ Each skill is a directory under `skills/` holding a `SKILL.md`, its own `flake.n
 
 ## Build and test
 
-`nix develop` enters the dev shell, installs skillspkgs' `skill-collections` combination (taken in `skills-devshell/flake.nix`, with no additions) into `.agents/skills/`, and prints `menu`, which lists every command below with a line of help.
+`nix develop` enters the dev shell, installs agent-skills-nixpkgs' `skill-collections` combination (taken in `skills-devshell/flake.nix`, with no additions) into `.agents/skills/`, and prints `menu`, which lists every command below with a line of help.
 
 - `check` runs `nix flake check`: every flake output, formatting, the skills' tests and `git-skills lint`.
   It must pass before a change is done.
@@ -33,7 +33,7 @@ no further wiring:
 - Babashka: a `bb.edn` whose `test` task runs the tests, with the
   skill's `scripts/src` on its `:paths`.
 
-agent-skill-flake's `skill-layout` check fails when a test file or
+agent-skills-nix's `skill-layout` check fails when a test file or
 folder sits under `skills/`, when a folder in `tests/` names no skill
 (`tests-name-skills` in `skill-checks.toml`), or when a skill's Python
 script imports anything but the standard library and its sibling

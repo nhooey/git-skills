@@ -1,18 +1,6 @@
 ---
 name: github-hygiene-single-commit-pull-requests
-description: |
-  Decide when a PR is a single commit: one commit per PR by default, and
-  several only for a reason the preferences allow (by default
-  `refactor-split`, `vendored-import` or `run-snapshot`), each commit
-  building and passing on its own, with the reason declared in a
-  `Multi-commit: <reason>` trailer on the lead commit. A PR with several
-  commits and no allowed reason is squashed into one commit whose message
-  is a single delta written afresh, without interactive rebase, then
-  force-pushed with a lease and re-synced. Never `fixup!` or `squash!`
-  commits, commits already on the base branch or a commit cherry-picked
-  onto every branch of a stack; a stack isn't a multi-commit PR. Use
-  before opening or updating a PR with more than one commit, when
-  reviewing one, and when squashing a branch for a PR.
+description: "Decide when a PR is a single commit: one commit per PR by default, and several only for a reason the preferences allow (by default `refactor-split`, `vendored-import` or `run-snapshot`), each commit building and passing on its own, with the reason declared in a `Multi-commit: <reason>` trailer on the lead commit. A PR with several commits and no allowed reason is squashed into one commit whose message is a single delta written afresh, without interactive rebase, then force-pushed with a lease and re-synced. Never `fixup!` or `squash!` commits, commits already on the base branch or a commit cherry-picked onto every branch of a stack; a stack isn't a multi-commit PR. Use before opening or updating a PR with more than one commit, when reviewing one, and when squashing a branch for a PR."
 tags: [workflow, team-stance]
 allowed-tools:
   - Bash

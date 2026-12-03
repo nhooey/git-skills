@@ -1,17 +1,6 @@
 ---
 name: github-hygiene-gh-cli-gotchas
-description: |
-  Known traps in the `gh` CLI and GitHub API for issue and PR work, with
-  workarounds. Body edits through `gh issue edit`, `gh pr edit` or a REST
-  PATCH replace the whole body with no conflict check, erasing edits made
-  since you fetched it; the bundled `safe-body-edit.sh` checks and merges
-  first. `gh pr view --json` accepts only its own field list, so `merged`
-  and `reviewThreads` error out, invisibly under a `2>/dev/null` watcher.
-  `gh pr edit` before 2.82.1 exits 1 on a Projects (classic) deprecation
-  error without applying the edit. GitHub blocks approving your own PR.
-  Renaming a branch closes open PRs whose head it is. Use when editing an
-  issue or PR body, writing a PR watcher on `gh pr view --json`, approving
-  or merging your own PR, or renaming a branch with an open PR.
+description: "Known traps in the `gh` CLI and GitHub API for issue and PR work, with workarounds. Body edits through `gh issue edit`, `gh pr edit` or a REST PATCH replace the whole body with no conflict check, erasing edits made since you fetched it; the bundled `safe-body-edit.sh` checks and merges first. `gh pr view --json` accepts only its own field list, so `merged` and `reviewThreads` error out, invisibly under a `2>/dev/null` watcher. `gh pr edit` before 2.82.1 exits 1 on a Projects (classic) deprecation error without applying the edit. GitHub blocks approving your own PR. Renaming a branch closes open PRs whose head it is. Use when editing an issue or PR body, writing a PR watcher on `gh pr view --json`, approving or merging your own PR, or renaming a branch with an open PR."
 tags: [reference]
 allowed-tools:
   - Bash

@@ -1,12 +1,6 @@
 ---
 name: github-policy-protect-default-branch
-description: |
-  Protect a GitHub repository's default branch with a ruleset from the
-  Rulesets API: require a pull request and named status checks, block
-  force-pushes (`non_fast_forward`) and deletion, and hold admins to the
-  rules. Includes the clean-up for an existing repository that has gone
-  unprotected. Use when creating a repository, noticing an unprotected
-  default branch, or onboarding a second contributor.
+description: "Protect a GitHub repository's default branch with a ruleset from the Rulesets API: require a pull request and named status checks, block force-pushes (`non_fast_forward`) and deletion, and hold admins to the rules. Includes the clean-up for an existing repository that has gone unprotected. Use when creating a repository, noticing an unprotected default branch, or onboarding a second contributor."
 tags: [setup, safety]
 allowed-tools:
   - Bash

@@ -1,20 +1,6 @@
 ---
 name: github-hygiene-pull-request-mirrors-commit
-description: |
-  Keep each PR a thin wrapper over its commit: one commit by default, the
-  title is the commit subject and the body is the commit body plus the
-  Claude Code footer, with no `## Summary` or `## Test plan` template.
-  A multi-commit body is its lead commit's body. The bundled
-  `create-or-update-pull-request.sh` renders the title and body from the
-  commit (unwrapped to GFM, code references linked, trailers dropped, the
-  footer) and nothing else, opens the PR, and after an amend
-  PATCHes it back in line, since GitHub never refreshes a PR's title or
-  body itself; `gh pr create --fill` and hand-written bodies are never
-  used, and a bundled PreToolUse hook denies them. The bundled
-  `pull-request-sync-check.sh` PostToolUse hook re-syncs the open PR
-  after a push and flags drift after an amend. Use when opening a PR from
-  an agent session, amending a commit behind an open PR, or reviewing a
-  PR description that has drifted from its commit.
+description: "Keep each PR a thin wrapper over its commit: one commit by default, the title is the commit subject and the body is the commit body plus the Claude Code footer, with no `## Summary` or `## Test plan` template. A multi-commit body is its lead commit's body. The bundled `create-or-update-pull-request.sh` renders the title and body from the commit (unwrapped to GFM, code references linked, trailers dropped, the footer) and nothing else, opens the PR, and after an amend PATCHes it back in line, since GitHub never refreshes a PR's title or body itself; `gh pr create --fill` and hand-written bodies are never used, and a bundled PreToolUse hook denies them. The bundled `pull-request-sync-check.sh` PostToolUse hook re-syncs the open PR after a push and flags drift after an amend. Use when opening a PR from an agent session, amending a commit behind an open PR, or reviewing a PR description that has drifted from its commit."
 tags: [workflow, style, team-stance]
 allowed-tools:
   - Bash

@@ -1,17 +1,6 @@
 ---
 name: git-workflow-tidy-branches
-description: |
-  Tidy a repo's branches in two passes: a read-only report from the bundled
-  script, then an apply that acts only on the lines the user chose. Deletes
-  local and remote branches whose changes are already in the base (squash and
-  rebase merges included), rebases branches that replay onto the base without
-  conflicts and force-pushes them with a lease, and flags what needs a person:
-  stacks, conflicts, diverged copies, branches checked out elsewhere. Removes
-  nothing whose content isn't provably elsewhere without first archiving it
-  to a local bare repository under one backup directory, each level of which
-  has a README. Saves the user's choices as preferences. Use after merging,
-  when branches pile up, or when asked to clean up, prune or rebase
-  branches.
+description: "Tidy a repo's branches in two passes: a read-only report from the bundled script, then an apply that acts only on the lines the user chose. Deletes local and remote branches whose changes are already in the base (squash and rebase merges included), rebases branches that replay onto the base without conflicts and force-pushes them with a lease, and flags what needs a person: stacks, conflicts, diverged copies, branches checked out elsewhere. Removes nothing whose content isn't provably elsewhere without first archiving it to a local bare repository under one backup directory, each level of which has a README. Saves the user's choices as preferences. Use after merging, when branches pile up, or when asked to clean up, prune or rebase branches."
 tags: [workflow, interactive, safety]
 allowed-tools:
   - Bash
