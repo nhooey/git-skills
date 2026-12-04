@@ -22,14 +22,16 @@ If someone else edited the body after you fetched it, such as a maintainer ticki
 
 Before saving a body that anyone else edits, re-fetch it and compare it with the copy your draft started from.
 If it changed, three-way merge their changes into your draft and review the result before saving.
-The bundled `scripts/safe-body-edit.sh` does both, and saves only when the live body still matches:
+`git-marshal edit-body` (also wrapped by the bundled `scripts/safe-body-edit.sh` shim) does both, and saves only when the live body still matches:
 
 ```bash
 # the copy you draft from; tr drops the CRLF line ends of browser-edited bodies
 gh api repos/<owner>/<repo>/issues/<num> --jq .body | tr -d '\r' > base.md
 cp base.md new.md   # ...edit new.md...
-safe-body-edit.sh <owner>/<repo> <num> base.md new.md
+git-marshal edit-body --repo <owner>/<repo> --pr <num> --base-file base.md --new-file new.md
 ```
+
+The bundled shim accepts either those flags or the positional shorthand `safe-body-edit.sh <owner>/<repo> <num> base.md new.md`.
 
 - It works for PRs too, since the issues endpoint serves a PR's body, but a PR whose body mirrors its commits is re-synced with `github-hygiene-pull-request-mirrors-commit`'s `create-or-update-pull-request.sh` instead, which checks for a hand edit itself.
 - It PATCHes through REST, so the old `gh pr edit` trap below doesn't apply.

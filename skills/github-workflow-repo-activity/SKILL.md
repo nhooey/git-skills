@@ -1,6 +1,6 @@
 ---
 name: github-workflow-repo-activity
-description: "List what one GitHub user did on one repository since a given time (comments, review comments, reviews, merges they performed, PRs and issues they opened, closed or retitled, commits they pushed directly to a branch or onto a PR, branches they created or deleted), merged into one time-sorted list. Run the bundled `github-repo-activity.py` (Python stdlib, reads through `gh api`). Use for \"what has <user> done on <repo> since <time>\", checking whether a maintainer replied, merged or reviewed, or catching up on a repo after time away. Don't use the GitHub Events API for this: it truncates, lags, misattributes merges and drops pushes."
+description: "List what one GitHub user did on one repository since a given time (comments, review comments, reviews, merges they performed, PRs and issues they opened, closed or retitled, commits they pushed directly to a branch or onto a PR, branches they created or deleted), merged into one time-sorted list. Run `git-marshal activity` (wrapped by `scripts/github-repo-activity.sh`). Use for \"what has <user> done on <repo> since <time>\", checking whether a maintainer replied, merged or reviewed, or catching up on a repo after time away. Don't use the GitHub Events API for this: it truncates, lags, misattributes merges and drops pushes."
 tags: [workflow, reference]
 allowed-tools:
   - Bash
@@ -14,45 +14,29 @@ _Answer "what has this person done on this repo since then?" from the endpoints 
 
 ## The bundled script
 
-`github-repo-activity.py` is in `scripts/` beside this `SKILL.md` (`~/.claude/skills/github-workflow-repo-activity/scripts/` for a user install).
-Below, the script is named by its filename alone.
-It needs Python 3.9+ and an authenticated `gh`; it never handles a token itself.
+`github-repo-activity.sh` is a thin shim in `scripts/` beside this `SKILL.md` (`~/.claude/skills/github-workflow-repo-activity/scripts/` for a user install) that delegates to `git-marshal activity`.
+You can run `git-marshal activity` directly or invoke `github-repo-activity.sh` with the same flags.
 
 ## Run it
 
 ```bash
-github-repo-activity.py summary --repo jlesquembre/clj-nix --user jlesquembre --since 2026-10-18
+git-marshal activity [--repo <owner/repo>] --user <login> --since <rfc3339> [--json]
 ```
 
-```text
-2026-10-18 11:23Z  commit                 "fixes" (main 9cced1f)  https://github.com/…/commit/9cced1f…
-2026-10-18 11:32Z  merged                 #205 "Pass extra arguments through in mkGraalBin" (by nhooey)  https://github.com/…/pull/205
-2026-10-18 19:47Z  commit-via-pr          #214 "Format Clojure and Nix files with default formatters" (reformat a589577)  …
-2026-10-18 19:51Z  opened                 #214 "Format Clojure and Nix files with default formatters"  https://github.com/…/pull/214
+Example:
+
+```bash
+git-marshal activity --repo jlesquembre/clj-nix --user jlesquembre --since 2026-10-18T00:00:00Z
 ```
 
 One line per event: time (UTC), kind, `#N "title"`, detail in parentheses, URL.
-`--json` prints the same events as an array of `{time, kind, number, title, url, actor, detail}`.
-`--help` on the script and on each subcommand lists every option.
+`--json` prints the same events as structured JSON.
+`git-marshal activity --help` lists every option:
 
-| Subcommand | Lists                                                                                                             |
-| ---------- | ----------------------------------------------------------------------------------------------------------------- |
-| `summary`  | everything below, merged and sorted by time                                                                       |
-| `comments` | conversation comments (`comment`, `comment-edited`) and diff comments (`review-comment`, `review-comment-edited`) |
-| `reviews`  | `review-approved`, `review-changes_requested`, `review-commented`, `review-dismissed`                             |
-| `merges`   | `merged`: PRs whose `merged_by` is the user, with the PR author when someone else                                 |
-| `prs`      | PRs `opened`, `closed` unmerged, `reopened`, `retitled`, `referenced`                                             |
-| `issues`   | the same kinds for issues                                                                                         |
-| `commits`  | `commit` (no PR carries it: a direct push) and `commit-via-pr`, at the time pushed                                |
-| `branches` | `branch-created`, `branch-deleted`, `force-pushed`                                                                |
-
-Options on every subcommand:
-
-- `--since` takes an ISO 8601 date or time (a bare date is midnight UTC) or a relative age: `36h`, `2d`, `1w`.
-- `--user` is optional; without it every user is listed, with `[bot]` accounts and `web-flow` left out unless `--include-bots`.
-- `--jobs N` sets how many `gh api` calls run at once for the per-item endpoints (default 8).
-
-Notes about a degraded source go to stderr as `note: …`, so `--json` output stays parseable.
+- `--repo <owner/repo>`: repository slug (defaults to `origin`).
+- `--user <login>`: GitHub login to filter activity by.
+- `--since <rfc3339>`: RFC 3339 lower-bound timestamp (for example `2026-10-18T00:00:00Z`).
+- `--json`: emit JSON instead of plain text lines.
 
 ## Why each endpoint
 
@@ -91,15 +75,13 @@ git fetch origin && git log --remotes --author=<login-or-email> --since=<time> -
 
 ## Checking it works
 
-The script's tests are in the git-skills repository, in `tests/github-workflow-repo-activity/`, not in the installed skill.
+The shim's tests are in the git-skills repository, in `tests/github-workflow-repo-activity/`, not in the installed skill.
 In that repository's dev shell (`nix develop`):
 
 ```bash
 git-skills test github-workflow-repo-activity
 ```
 
-They run offline against a fake `gh api`.
-They cover the merger-versus- author attribution, a commit made before `--since` but pushed after it, the commit-date fallback, and bot filtering.
 
 ## When to apply
 

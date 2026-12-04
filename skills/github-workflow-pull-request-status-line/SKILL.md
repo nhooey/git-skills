@@ -22,8 +22,8 @@ The status line has this exact format:
 
 ## The bundled script
 
-`pull-request-table.sh` is in `scripts/` beside this `SKILL.md` (`~/.claude/skills/github-workflow-pull-request-status-line/scripts/` for a user install).
-Below it is named by its filename alone.
+`pull-request-table.sh` is a thin shim in `scripts/` beside this `SKILL.md` (`~/.claude/skills/github-workflow-pull-request-status-line/scripts/` for a user install) that delegates to `git-marshal status`.
+You can run `git-marshal status` directly or invoke `pull-request-table.sh` with the same flags.
 
 ## The status line components
 
@@ -46,33 +46,26 @@ Example for a PR with all checks green, ready to merge:
 🟢 https://github.com/owner/repo/pull/123 — **PR #123: Document the agent PR lifecycle**
 ```
 
-## A set of PRs: run the table script
+## A set of PRs: run `git-marshal status`
 
 The status line is for a single PR mentioned in prose.
 For a set of PRs (a session summary, an audit, "list the open PRs"), don't hand-format a table, since hand alignment drifts as soon as a title or repo name is longer than guessed.
-Run the script:
+Run `git-marshal status` (or the bundled `pull-request-table.sh` shim):
 
-```
-pull-request-table.sh [--repo OWNER/REPO]... [gh pr list flags]
-```
-
-It prints one line per PR, every column padded to the widest value in the result set:
-
-```
-<status> <check> <repo>  #<num>  <title>  <url>
+```bash
+git-marshal status [--repo <owner/repo>] [--pr <num>] [--format line|markdown|json]
 ```
 
-- `--repo` may be repeated to span repositories; every other flag is forwarded verbatim to `gh pr list` (`--state merged|open|all`, `--author @me`, `--search`, `--label`, `--limit`).
-  With no `--repo`, the current repo is used.
+- `--repo <owner/repo>`: repository slug (defaults to `origin`).
+- `--pr <num>`: render a single pull request instead of all open pull requests.
+- `--format line|markdown|json`: output format (default `markdown`; `line` prints canonical status lines, `json` prints structured JSON).
 - **`<status>`** uses the same circles as the status line, recomputed from live PR and check state.
-- **`<check>`** is the checks-status icon: ✅ passed, 🟠 running, 🔴 failed, ⚫ none, folded from each PR's `statusCheckRollup`.
+- **`<check>`** is the checks-status icon: ✅ passed, 🟠 running, 🔴 failed, ⚫ none, folded from each PR's checks.
 
-Example, a session's merged work across three repos:
+Example:
 
-```
-pull-request-table.sh \
-  --repo nhooey/agent-skills-nixpkgs --repo nhooey/agent-skills-nix --repo nhooey/git-skills \
-  --state merged --limit 10
+```bash
+git-marshal status --repo nhooey/git-skills --format markdown
 ```
 
 ## References section at the top of the reply
