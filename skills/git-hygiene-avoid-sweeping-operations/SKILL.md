@@ -10,13 +10,10 @@ allowed-tools:
 
 _Name the paths and refs you inspected and own, and where a command has a variant that refuses instead of losing work, use it._
 
-A sweeping command acts on everything it can reach: every changed file,
-every untracked file, every branch, every worktree. It is only safe if you
-know everything it will reach, and in a working tree you share you don't.
-The user may have edits in progress, another agent may be working in the
-same checkout, a generator may have dropped files, and `.env` or local
-config may be lying untracked. A sweep stages them, stashes them or
-deletes them along with your own change.
+A sweeping command acts on everything it can reach: every changed file, every untracked file, every branch, every worktree.
+It is only safe if you know everything it will reach, and in a working tree you share you don't.
+The user may have edits in progress, another agent may be working in the same checkout, a generator may have dropped files, and `.env` or local config may be lying untracked.
+A sweep stages them, stashes them or deletes them along with your own change.
 
 ## Commands to avoid, and what to run instead
 
@@ -41,50 +38,35 @@ deletes them along with your own change.
 
 ## When the user asks for a sweep
 
-If the user explicitly asks for `git add -A`, `git reset --hard` or
-similar, show them what it will touch first (`git status`,
-`git clean -n`, `git stash list`, `git branch --no-merged`), say what
-would be lost, and run it only once they've seen that. An instruction to
-"clean up" or "start fresh" is not a request for a sweep; name the paths.
+If the user explicitly asks for `git add -A`, `git reset --hard` or similar, show them what it will touch first (`git status`, `git clean -n`, `git stash list`, `git branch --no-merged`), say what would be lost, and run it only once they've seen that.
+An instruction to "clean up" or "start fresh" is not a request for a sweep; name the paths.
 
 ## Enforcement
 
-This repo also ships two [CC Safety Net](https://github.com/kenryu42/claude-code-safety-net)
-rulebooks that block most of the commands above before they run:
+This repo also ships two [CC Safety Net](https://github.com/kenryu42/claude-code-safety-net) rulebooks that block most of the commands above before they run:
 
-- `.cc-safety-net/rules/git-avoid-sweeping-operations/rulebook.json` holds
-  the subcommand-plus-flag rules, such as `git add -A` and `--no-verify`,
-  including combined short options and `git -C <dir>` forms.
-- `.cc-safety-net/rules/git-avoid-sweeping-operations-with-exclusions/rulebook.json`
-  holds the bare `git stash` and `git config --global` rules. It doesn't
-  catch their `git -C <dir>` forms.
+- `.cc-safety-net/rules/git-avoid-sweeping-operations/rulebook.json` holds the subcommand-plus-flag rules, such as `git add -A` and `--no-verify`, including combined short options and `git -C <dir>` forms.
+- `.cc-safety-net/rules/git-avoid-sweeping-operations-with-exclusions/rulebook.json` holds the bare `git stash` and `git config --global` rules.
+  It doesn't catch their `git -C <dir>` forms.
 
-A block reason tagged `[git-avoid-sweeping-operations/<rule>]` or
-`[git-avoid-sweeping-operations-with-exclusions/<rule>]` comes from them; take the
-alternative it names rather than working around it.
+A block reason tagged `[git-avoid-sweeping-operations/<rule>]` or `[git-avoid-sweeping-operations-with-exclusions/<rule>]` comes from them; take the alternative it names rather than working around it.
 
 ## Why the refusing variants
 
-`-d` over `-D`, `--keep` over `--hard`, `--force-with-lease` over
-`--force`, `-n` before `-f`: each pair does the same thing when you were
-right about the state, and refuses when you were wrong. When the safe
-variant refuses, stop and look; don't upgrade to the sweeping one to
-make the error go away.
+`-d` over `-D`, `--keep` over `--hard`, `--force-with-lease` over `--force`, `-n` before `-f`: each pair does the same thing when you were right about the state, and refuses when you were wrong.
+When the safe variant refuses, stop and look; don't upgrade to the sweeping one to make the error go away.
 
 ## When to apply
 
 - About to stage, commit, stash, discard, reset or clean.
 - About to delete or prune a branch, tag, stash entry or worktree.
 - About to push more than the one branch you're working on.
-- Working in a checkout that the user, another agent or another session
-  may also be using, which is the default assumption.
+- Working in a checkout that the user, another agent or another session may also be using, which is the default assumption.
 
 ## Related skills
 
-When one of these applies and it's in your skill listing, load it
-without asking. If it isn't in your listing, tell the user which skill is
-missing and ask whether to install it from the same collection this skill
-came from; don't apply it from memory.
+When one of these applies and it's in your skill listing, load it without asking.
+If it isn't in your listing, tell the user which skill is missing and ask whether to install it from the same collection this skill came from; don't apply it from memory.
 
 - `git-hygiene-push-force-safely`: force-pushing with `--force-with-lease` and `--force-if-includes`.
 - `git-workflow-tidy-branches`: deleting merged branches in bulk without `git branch -D`.

@@ -15,22 +15,16 @@ Each skill belongs to exactly one pack — the second segment of the name is the
 
 ## CC Safety Net rulebooks
 
-Two [CC Safety Net](https://github.com/kenryu42/claude-code-safety-net)
-rulebooks enforce `git-hygiene-avoid-sweeping-operations`, on top of CC Safety
-Net's built-in git rules:
+Two [CC Safety Net](https://github.com/kenryu42/claude-code-safety-net) rulebooks enforce `git-hygiene-avoid-sweeping-operations`, on top of CC Safety Net's built-in git rules:
 
-- [`.cc-safety-net/rules/git-avoid-sweeping-operations/rulebook.json`](.cc-safety-net/rules/git-avoid-sweeping-operations/rulebook.json)
-  blocks a subcommand used with a sweeping flag, such as `git add -A`,
-  `git commit -a`, `git push --all` and `--no-verify`. It uses rulebook
-  format 1, which expands combined short options (`git commit -anm x`) and
-  sees past global options (`git -C <dir> add -A`).
-- [`.cc-safety-net/rules/git-avoid-sweeping-operations-with-exclusions/rulebook.json`](.cc-safety-net/rules/git-avoid-sweeping-operations-with-exclusions/rulebook.json)
-  blocks a bare `git stash` and `git config --global` writes. These rules need
-  `exclude_args`, so this rulebook uses format 2. Format 2 doesn't see past
-  `git -C <dir>`, so `git -C repo stash` isn't caught.
+- [`.cc-safety-net/rules/git-avoid-sweeping-operations/rulebook.json`](.cc-safety-net/rules/git-avoid-sweeping-operations/rulebook.json) blocks a subcommand used with a sweeping flag, such as `git add -A`, `git commit -a`, `git push --all` and `--no-verify`.
+  It uses rulebook format 1, which expands combined short options (`git commit -anm x`) and sees past global options (`git -C <dir> add -A`).
+- [`.cc-safety-net/rules/git-avoid-sweeping-operations-with-exclusions/rulebook.json`](.cc-safety-net/rules/git-avoid-sweeping-operations-with-exclusions/rulebook.json) blocks a bare `git stash` and `git config --global` writes.
+  These rules need `exclude_args`, so this rulebook uses format 2.
+  Format 2 doesn't see past `git -C <dir>`, so `git -C repo stash` isn't caught.
 
-Run their test fixtures with `cc-safety-net rule verify`. The dev shell
-doesn't provide `cc-safety-net`, and `nix flake check` doesn't run them.
+Run their test fixtures with `cc-safety-net rule verify`.
+The dev shell doesn't provide `cc-safety-net`, and `nix flake check` doesn't run them.
 
 ```bash
 cc-safety-net rule add nhooey/git-skills --only git-avoid-sweeping-operations git-avoid-sweeping-operations-with-exclusions --global
