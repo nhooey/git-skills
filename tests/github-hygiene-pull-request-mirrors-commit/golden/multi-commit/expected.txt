@@ -1,6 +1,0 @@
-Move the cursor into its own namespace
-
-A pure move, so the change after it reads as a change: no line in the cursor's code differs.
-
-[//]: # (pr-body: generated from 8888888888888888888888888888888888888883; digest f1196e574bd25a1ae4455fb0e35cc881dddf5c4bfd8a427d642b75cbd4360ded)
-🤖 Generated with [Claude Code](https://claude.com/claude-code)

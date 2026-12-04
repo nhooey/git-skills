@@ -1,7 +1,0 @@
-Page the export through the shared cursor
-
-The export walked the table on its own; with the shared cursor from the pull request below it pages like every other reader.
-
-[//]: # (pr-body: generated from 5555555555555555555555555555555555555552; digest 0b36af671f75c56b95f5ed2961f041baebd12f9e18f598292398d297f1709eff)
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
---- sync: patch (untouched) ---

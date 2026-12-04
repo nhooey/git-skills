@@ -184,7 +184,7 @@ One section per pack. The four skills tagged `agent` (only meaningful when an LL
 | [github-workflow-pull-request-stacked](skills/github-workflow-pull-request-stacked) | workflow, team-stance, reference | Submit dependent PRs on GitHub. Repo you control: `gh stack submit`, merge the top PR, `gh stack sync` (`gt` for branching stacks). Upstream fork-only: draft + `Depends on`, `git rebase --update-refs`. Upstream with topic-branch push grant: `gh stack` or `gt submit --stack`. |
 | [github-workflow-pull-request-status-line](skills/github-workflow-pull-request-status-line) | agent, style | Surface PRs as `<status-circle> <url> — **PR #<num>: <title>**` with live state. |
 | [github-workflow-pull-request-watcher](skills/github-workflow-pull-request-watcher) | agent, workflow | Background Monitor polling PR check-runs/comments/state; one reaction per event type. |
-| [github-workflow-repo-activity](skills/github-workflow-repo-activity) | workflow, reference | `github-repo-activity.py`: one user's comments, reviews, merges, pushes and branches on a repo since a time, from the endpoints of record, not the Events API. |
+| [github-workflow-repo-activity](skills/github-workflow-repo-activity) | workflow, reference | `git-marshal activity` (via `github-repo-activity.sh`): one user's comments, reviews, merges, pushes and branches on a repo since a time, from the endpoints of record, not the Events API. |
 
 ## Tag vocabulary
 

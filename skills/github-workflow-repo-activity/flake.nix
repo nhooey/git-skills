@@ -1,5 +1,5 @@
 {
-  description = "github-workflow-repo-activity: Claude Code skill — list a GitHub user's comments, reviews, merges, pushes and branches on a repo since a time, without the Events API";
+  description = "github-workflow-repo-activity: Claude Code skill — list a GitHub user's repository activity timeline via git-marshal activity";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -7,15 +7,27 @@
       url = "github:nhooey/agent-skills-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    git-marshal = {
+      url = "github:nhooey/git-marshal";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
-    { nixpkgs, agent-skills-nix, ... }:
+    {
+      nixpkgs,
+      agent-skills-nix,
+      git-marshal,
+      ...
+    }:
     agent-skills-nix.lib.mkSkillFlake {
       inherit nixpkgs;
       source = import ../../source.nix;
       skillName = "github-workflow-repo-activity";
       packagePrefix = "agent-skill-";
       src = ./.;
+      scriptInputs = pkgs: [
+        git-marshal.packages.${pkgs.stdenv.hostPlatform.system}.default
+      ];
     };
 }

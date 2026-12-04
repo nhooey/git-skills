@@ -17,7 +17,14 @@ denied() {
   guard "$1"
   [ "$status" -eq 0 ]
   [ "$(jq -r .hookSpecificOutput.permissionDecision <<<"$output")" = deny ]
-  [[ "$(jq -r .hookSpecificOutput.permissionDecisionReason <<<"$output")" == *"create-or-update-pull-request.sh sync"* ]]
+  [[ "$(jq -r .hookSpecificOutput.permissionDecisionReason <<<"$output")" == *"git-marshal sync"* ]]
+}
+
+denied_stack() {
+  guard "$1"
+  [ "$status" -eq 0 ]
+  [ "$(jq -r .hookSpecificOutput.permissionDecision <<<"$output")" = deny ]
+  [[ "$(jq -r .hookSpecificOutput.permissionDecisionReason <<<"$output")" == *"gh stack link <bottom> ... <top>"* ]]
 }
 
 allowed() {
@@ -31,7 +38,7 @@ allowed() {
   denied 'gh pr create --fill-first --base main'
   denied 'gh pr create --title "Fix it" --body "Why."'
   denied 'gh pr create --body-file body.md'
-  denied 'gh pr create -df'
+  denied 'gh pr create --draft --fill'
   denied 'gh pr create --body=Why.'
   denied 'git push -u origin HEAD && gh pr create --fill'
   denied 'cd repo; GH_REPO=o/r command gh pr create -t Title -b Body'
@@ -105,11 +112,10 @@ allowed() {
 }
 
 @test "retargeting onto a branch other than the default one is denied, naming gh stack link" {
-  denied 'gh pr edit 12 --base feature'
-  denied 'gh pr edit 12 -B feature'
-  denied 'gh pr edit 12 --base=feature'
-  denied 'gh api -X PATCH repos/o/r/pulls/12 -f base=feature'
-  [[ "$(jq -r .hookSpecificOutput.permissionDecisionReason <<<"$output")" == *"gh stack link <bottom> … <top>"* ]]
+  denied_stack 'gh pr edit 12 --base feature'
+  denied_stack 'gh pr edit 12 -B feature'
+  denied_stack 'gh pr edit 12 --base=feature'
+  denied_stack 'gh api -X PATCH repos/o/r/pulls/12 -f base=feature'
   allowed 'gh pr edit 12 --base main'
   allowed 'gh pr edit 12 --base master'
 }

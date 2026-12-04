@@ -1,6 +1,6 @@
 ---
 name: github-hygiene-pull-request-mirrors-commit
-description: "Keep each PR a thin wrapper over its commit: one commit by default, the title is the commit subject and the body is the commit body plus the Claude Code footer, with no `## Summary` or `## Test plan` template. A multi-commit body is its lead commit's body. The bundled `create-or-update-pull-request.sh` renders the title and body from the commit (unwrapped to GFM, code references linked, trailers dropped, the footer) and nothing else, opens the PR, and after an amend PATCHes it back in line, since GitHub never refreshes a PR's title or body itself; `gh pr create --fill` and hand-written bodies are never used, and a bundled PreToolUse hook denies them. The bundled `pull-request-sync-check.sh` PostToolUse hook re-syncs the open PR after a push and flags drift after an amend. Use when opening a PR from an agent session, amending a commit behind an open PR, or reviewing a PR description that has drifted from its commit."
+description: "Keep each PR a thin wrapper over its commit: one commit by default, the title is the commit subject and the body is the commit body plus the Claude Code footer, with no `## Summary` or `## Test plan` template. A multi-commit body is its lead commit's body. `git-marshal` (`render`, `sync`, `check`, wrapped by `create-or-update-pull-request.sh`) renders the title and body from the commit (unwrapped to GFM, code references linked, trailers dropped, the footer), opens the PR, and PATCHes it back in line after an amend; `gh pr create --fill` and hand-written bodies are never used, and `pull-request-write-guard.sh` delegates to `git-marshal guard` to deny them. `pull-request-sync-check.sh` re-syncs the open PR after a push and flags drift after an amend. Use when opening a PR from an agent session, amending a commit behind an open PR, or reviewing a PR description that has drifted from its commit."
 tags: [workflow, style, team-stance]
 allowed-tools:
   - Bash
@@ -87,18 +87,19 @@ That is where the 72-character cap in `git-hygiene-commit-message-format` comes 
 
 If a Conventional Commits subject hits the cap because of a long `type(scope):` prefix, tighten the summary rather than the scope; the scope carries the classification.
 
-## Open or re-sync the PR with `create-or-update-pull-request.sh`
+## Open or re-sync the PR with `git-marshal`
 
 Never open or edit a PR with `gh pr create`, `gh pr edit` or `gh api` with a title or body, and never with `--fill`: `--fill` copies the trailers into the body and keeps the 72-column hard wrap, which GitHub renders as a line break at every wrapped line, and a hand-written body drifts from the commit at the next amend.
-The script lives in `scripts/` beside this SKILL.md:
+Run `git-marshal` directly, or via the thin `scripts/create-or-update-pull-request.sh` shim beside this SKILL.md:
 
 ```bash
-create-or-update-pull-request.sh [render|sync|check] [--base <branch>] [--head <branch> | --pr <N>] [--repo <owner/repo>] [--range <a>..<b>] [--lead <sha>] [--stack-parent <N>] [--trailers keep|drop] [--footer <text> | --no-footer] [--draft] [--dropped-text-saved <file>] [--verbatim] [--quiet]
+git-marshal <render|sync|check> [--base <branch>] [--head <branch>] [--pr <N>] [--repo <owner/repo>] [--range <a>..<b>] [--lead <sha>] [--trailers drop|keep] [--footer <text> | --no-footer] [--verbatim] [--quiet]
+# `sync` also accepts: [--draft] [--dropped-text-saved <file>] [--force]
 ```
 
-Modes: `render` prints the title and body, `sync` (the default) creates or PATCHes the PR and verifies it, `check` reports drift byte for byte. Exit codes: 0 in sync or synced, 1 drift, 2 usage error or a refused range, 3 a body holding text its commit message doesn't (sync refused), 4 several commits without an allowed `Multi-commit:` reason. `--help` gives the rest.
+Modes: `render` prints the title and body, `sync` creates or PATCHes the PR and verifies it, `check` reports drift byte for byte. Exit codes: 0 in sync or synced, 1 drift, 2 usage error or a refused range, 3 a body holding text its commit message doesn't (sync refused), 4 several commits without an allowed `Multi-commit:` reason. `--help` gives the rest.
 
-`render` writes nothing to GitHub, so it previews any PR: `create-or-update-pull-request.sh render --pr <N> --repo <owner/repo>`.
+`render` writes nothing to GitHub, so it previews any PR: `git-marshal render --pr <N> --repo <owner/repo>`.
 
 It sets the PR title to the lead commit's subject and renders the body from that commit's body, adding nothing but the footer:
 
@@ -178,23 +179,23 @@ On a Bash call containing `git commit --amend` or `git push`, it looks up the br
 
 ## The write guard: `pull-request-write-guard.sh`
 
-A PreToolUse hook for Bash, in `scripts/` beside this SKILL.md, that denies a command writing a PR's title or body by hand: `gh pr create` or `gh pr edit` with `--body`, `--body-file`, `--fill`, `--fill-first` or `--title`, and `gh api` POST or PATCH to a `pulls` endpoint with a title or body.
-The denial names `create-or-update-pull-request.sh` and how to run it.
-It reads the command line's syntax tree from `shfmt`, so a commit message or here-document that only mentions these commands passes.
-The script's own `gh api` calls run inside its process, which the hook never sees.
+A PreToolUse hook for Bash, in `scripts/` beside this SKILL.md, that delegates to `git-marshal guard` and denies a command writing a PR's title or body by hand: `gh pr create` or `gh pr edit` with `--body`, `--body-file`, `--fill`, `--fill-first` or `--title`, and `gh api` POST or PATCH to a `pulls` endpoint with a title or body.
+The denial names `git-marshal sync` and how to run it.
+It parses the shell command line so a commit message or here-document that only mentions these commands passes.
+`git-marshal`'s own API calls run inside its process, which the hook never sees.
 It also denies retargeting a PR onto a branch other than the default one (`gh pr edit --base`, or `gh api` with a `base` field) and names `gh stack link`, which links the chain and sets each base.
 `- Write guard: remind` in this skill's preferences file lets the command run and adds the message as context instead; `off` silences it.
 
 ## The hooks plugin
 
 Both hooks come from the `git-skills-hooks` Claude Code plugin, which this repository builds as its flake package `hooks-plugin`.
-It's installed through agent-plugins-nixpkgs and enabled in managed settings by the user's nix-darwin configuration (MyNixOS), so it runs in every session and inside subagents, whether or not this skill is loaded.
+It's installed through agent-plugins-nixpkgs and enabled in managed settings by the user's system configuration, so it runs in every session and inside subagents, whether or not this skill is loaded.
 Don't add it to `settings.json` as well: it would run twice on every Bash call.
 
 - **Without the plugin,** as on a machine not configured through Nix, nothing checks for drift or blocks `gh pr create --fill`: re-sync after every amend as this skill says, and point the user at the plugin.
   It's installed by adding `git-skills`' `hooks-plugin` to `services.agent-plugins.plugins`.
-- **Dependencies:** the plugin and the Nix-installed skill put `bb` (Babashka), `cmark-gfm` and `shfmt` on the scripts' PATH, as `script-inputs.nix` lists them; elsewhere, install them, or `create-or-update-pull-request.sh` exits 2 saying which is missing, and the write guard allows everything.
-  The scripts find `jq`, `gh` and `git` on the user's PATH.
+- **Dependencies:** the plugin and the Nix-installed skill put `git-marshal` on the scripts' PATH; elsewhere, install `git-marshal`, or `create-or-update-pull-request.sh` exits 2 saying it is missing, and the write guard allows everything.
+  The sync-check hook finds `jq`, `gh` and `git` on the user's PATH.
 
 ## When to apply
 

@@ -1,5 +1,0 @@
-Vendor the parser at 2.4.0
-
-Signed-off-by: Ada <ada@example.com>
-
-[//]: # (pr-body: generated from 9999999999999999999999999999999999999992; digest edd90621323bb314739670715e446c7571d7a969390a080869a0dc54b34a1c3c)

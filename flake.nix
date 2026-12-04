@@ -38,6 +38,14 @@
         agent-skills-nix.follows = "agent-skills-nix";
       };
     };
+    git-marshal = {
+      url = "github:nhooey/git-marshal";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    git-worktree-manager = {
+      url = "github:nhooey/git-worktree-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -56,13 +64,24 @@
         source = import ./source.nix;
         skillsDir = ./skills;
         packagePrefix = "agent-skill-";
-        # create-or-update-pull-request.sh runs a Babashka program; the
-        # built skill's scripts find it and the tools it runs without the
-        # user installing them.
-        scriptInputs.github-hygiene-pull-request-mirrors-commit = prBodyInputs;
+        # Thin shims in these skills delegate to the compiled Rust binaries;
+        # the Nix-built skills put them on each script's PATH.
+        scriptInputs = {
+          git-workflow-tidy-branches = gitWorktreeManagerInputs;
+          github-hygiene-gh-cli-gotchas = gitMarshalInputs;
+          github-hygiene-pull-request-mirrors-commit = gitMarshalInputs;
+          github-workflow-pull-request-status-line = gitMarshalInputs;
+          github-workflow-pull-request-watcher = gitMarshalInputs;
+          github-workflow-repo-activity = gitMarshalInputs;
+        };
       };
 
-      prBodyInputs = import ./skills/github-hygiene-pull-request-mirrors-commit/script-inputs.nix;
+      gitMarshalInputs = pkgs: [
+        inputs.git-marshal.packages.${pkgs.stdenv.hostPlatform.system}.default
+      ];
+      gitWorktreeManagerInputs = pkgs: [
+        inputs.git-worktree-manager.packages.${pkgs.stdenv.hostPlatform.system}.default
+      ];
 
       packs = {
         # All 13 git-* skills.
@@ -181,14 +200,10 @@
         ./skills/github-hygiene-pull-request-mirrors-commit/scripts/pull-request-write-guard.sh
       ];
 
-      # The PR body program the hooks run, copied beside them: the Bash
-      # entry point and the Babashka project it starts. The write guard
-      # names the entry point in its denial, so it gets `bb` too.
+      # The PR body shim copied beside the hooks.
       mirrorsCommitScripts = ./skills/github-hygiene-pull-request-mirrors-commit/scripts;
       hookPrograms = [
         "create-or-update-pull-request.sh"
-        "bb.edn"
-        "src"
       ];
     in
     flake-parts.lib.mkFlake { inherit inputs; } {
@@ -224,26 +239,27 @@
           testLanguages = [
             "python"
             "bats"
-            "clojure"
           ];
 
           # `git-skills test [--language LANGUAGE] [SKILL...]`, the shell
           # script scripts/git-skills.sh, runs the tests in tests/, or in
           # each named skill's folder there, with each language's own
-          # tool: pytest for Python, bats for `.bats` files, and `bb test`
-          # for a Babashka project's clojure.test tests. Other commands go
-          # to scripts/git_skills.py, which parses SKILL.md frontmatter
-          # with yq-go. The dev shell's menu lists it, and `nix flake check`
-          # runs it once per language.
+          # tool: pytest for Python and bats for `.bats` files. Other
+          # commands go to scripts/git_skills.py, which parses SKILL.md
+          # frontmatter with yq-go. The dev shell's menu lists it, and
+          # `nix flake check` runs it once per language.
           git-skills = pkgs.writeShellApplication {
             name = "git-skills";
-            runtimeInputs = prBodyInputs pkgs ++ [
-              testPython
-              pkgs.bats
-              pkgs.git
-              pkgs.jq
-              pkgs.yq-go
-            ];
+            runtimeInputs =
+              gitMarshalInputs pkgs
+              ++ gitWorktreeManagerInputs pkgs
+              ++ [
+                testPython
+                pkgs.bats
+                pkgs.git
+                pkgs.jq
+                pkgs.yq-go
+              ];
             # The script's two values from Nix: the lint program, and the
             # test languages the checks below are generated from.
             runtimeEnv = {
@@ -269,11 +285,10 @@
           # `git-skills-hooks`: a hooks-only Claude Code plugin, installed
           # through agent-plugins-nixpkgs: the PostToolUse sync check and
           # the PreToolUse write guard. scripts/copy-hook-scripts.sh copies
-          # them in and puts the PR body program's tools on each one's
-          # PATH, for the program it runs.
+          # them in and puts `git-marshal` on each one's PATH.
           hooks-plugin = claudePlugins.mkClaudePlugin pkgs {
             src = ./plugin;
-            postPatch = "bash ${./scripts/copy-hook-scripts.sh} ${hookFiles} ${pkgs.lib.makeBinPath (prBodyInputs pkgs)}";
+            postPatch = "bash ${./scripts/copy-hook-scripts.sh} ${hookFiles} ${pkgs.lib.makeBinPath (gitMarshalInputs pkgs)}";
           };
 
           # A directory for a global `core.hooksPath`: the `pre-push` hook
@@ -305,13 +320,15 @@
 
           apps = base.apps.${system};
 
-          # The test tools, for running one suite by hand: `pytest`, `bats`,
-          # the PR body program's `bb`, and `yq` for the lint's tests.
-          devshells.default.packages = prBodyInputs pkgs ++ [
-            testPython
-            pkgs.bats
-            pkgs.yq-go
-          ];
+          # The test tools and compiled Rust binaries, for running one suite by hand.
+          devshells.default.packages =
+            gitMarshalInputs pkgs
+            ++ gitWorktreeManagerInputs pkgs
+            ++ [
+              testPython
+              pkgs.bats
+              pkgs.yq-go
+            ];
 
           devshells.default.commands = [
             {
@@ -322,26 +339,27 @@
             }
           ];
 
-          # `tests-python`, `tests-bats` and `tests-clojure` each run one
-          # language's tests in tests/ with its own tool, through the same
-          # `git-skills test --language` the dev shell runs; `skill-lint`
-          # checks the skills' frontmatter.
-          # `hooks-plugin` checks the built plugin's manifest and
-          # hooks.json, and that each Bash hook stays silent for a command
-          # it ignores, with `git`, `jq` and the PR body program's tools;
-          # `hooks-plugin-bb` that its write guard finds `bb` with no PATH
-          # at all.
+          # `tests-python` and `tests-bats` each run one language's tests in
+          # tests/ with its own tool, through the same `git-skills test --language`
+          # the dev shell runs; `skill-lint` checks the skills' frontmatter.
+          # `hooks-plugin` checks the built plugin's manifest and hooks.json,
+          # and that each Bash hook stays silent for a command it ignores;
+          # `hooks-plugin-marshal` checks that its write guard finds `git-marshal`
+          # with no PATH at all.
           checks =
             builtins.mapAttrs
               (
                 name: command:
                 pkgs.runCommand "git-skills-${name}"
                   {
-                    nativeBuildInputs = prBodyInputs pkgs ++ [
-                      git-skills
-                      pkgs.git
-                      pkgs.jq
-                    ];
+                    nativeBuildInputs =
+                      gitMarshalInputs pkgs
+                      ++ gitWorktreeManagerInputs pkgs
+                      ++ [
+                        git-skills
+                        pkgs.git
+                        pkgs.jq
+                      ];
                   }
                   ''
                     export HOME="$TMPDIR"
@@ -359,7 +377,7 @@
                 // {
                   skill-lint = "git-skills --root ${./.} lint";
                   hooks-plugin = "bash ${./scripts/check-hooks-plugin.sh} ${hooks-plugin} git-skills-hooks";
-                  hooks-plugin-bb = "bash ${./scripts/check-hooks-plugin-bb.sh} ${hooks-plugin}";
+                  hooks-plugin-marshal = "bash ${./scripts/check-hooks-plugin-marshal.sh} ${hooks-plugin}";
                 }
               );
 
@@ -373,9 +391,6 @@
             settings.formatter.markdown-sentence-per-line = {
               command = pkgs.lib.getExe inputs.document-skills.packages.${system}.markdown-sentence-per-line;
               includes = [ "*.md" ];
-              # tidy-branches.py parses `- Key: value` on its own line with
-              # the description on the indented continuation lines below.
-              excludes = [ "skills/git-workflow-tidy-branches/scripts/tidy-branches.defaults.md" ];
             };
           };
         };
