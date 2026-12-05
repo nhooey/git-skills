@@ -1,6 +1,6 @@
 ---
 name: github-hygiene-pull-request-mirrors-commit
-description: "Keep each PR a thin wrapper over its commit: one commit by default, the title is the commit subject and the body is the commit body plus the Claude Code footer, with no `## Summary` or `## Test plan` template. A multi-commit body is its lead commit's body. `git-marshal` (`render`, `sync`, `check`, wrapped by `create-or-update-pull-request.sh`) renders the title and body from the commit (unwrapped to GFM, code references linked, trailers dropped, the footer), opens the PR, and PATCHes it back in line after an amend; `gh pr create --fill` and hand-written bodies are never used, and `pull-request-write-guard.sh` delegates to `git-marshal guard` to deny them. `pull-request-sync-check.sh` re-syncs the open PR after a push and flags drift after an amend. Use when opening a PR from an agent session, amending a commit behind an open PR, or reviewing a PR description that has drifted from its commit."
+description: "Keep each PR a thin wrapper over its commit: one commit by default, the title is the commit subject and the body is the commit body plus the attribution footer inherited from commit `Assisted-by:` trailers, with no `## Summary` or `## Test plan` template. A multi-commit body is its lead commit's body. `git-marshal` (`render`, `sync`, `check`, wrapped by `create-or-update-pull-request.sh`) renders the title and body from the commit (unwrapped to GFM, code references linked, trailers dropped, the footer), opens the PR, and PATCHes it back in line after an amend; `gh pr create --fill` and hand-written bodies are never used, and `pull-request-write-guard.sh` delegates to `git-marshal guard` to deny them. `pull-request-sync-check.sh` re-syncs the open PR after a push and flags drift after an amend. Use when opening a PR from an agent session, amending a commit behind an open PR, or reviewing a PR description that has drifted from its commit."
 tags: [workflow, style, team-stance]
 allowed-tools:
   - Bash
@@ -63,8 +63,10 @@ This rule overrides the Claude Code system prompt's default PR template:
   Write the prose; a heading over a short body is overhead.
 - **No `## Test plan` checklist,** unless the user asks for one, the change is genuinely test-plan-shaped (a schema migration, a large refactor, anything where the test approach is the most interesting decision), or the team's checked-in PR template requires it.
 
-Attribution to Claude Code is kept: the commit ends with the `Co-Authored-By: Claude …` trailer and the PR description with the `🤖 Generated with [Claude Code](https://claude.com/claude-code)` footer, as the session's attribution instructions give them.
-The footer is the description's one attribution line: the script drops `Co-Authored-By:` and every other trailer from the body.
+Agent attribution flows from the commit trailers: each agent-assisted commit carries an `Assisted-by: <harness>:<model>` trailer preserving the model version (for example, `Assisted-by: antigravity:gemini-4-carbon` or `Assisted-by: claude-code:claude-opus-4-6`).
+A `prepare-commit-msg` hook running `git-marshal prepare-commit-msg` stamps that trailer mechanically, selecting the highest-tier model involved and leaving human commits untouched.
+`git-marshal render` and `sync` inherit the PR attribution footer from the commit range's `Assisted-by:` trailers, taking the highest-tier model per harness and omitting the attribution line (keeping only the invisible `pr-body` marker) when no commit carries one.
+The footer is the description's one attribution line: `git-marshal` drops `Assisted-by:`, `Co-Authored-By:`, and every other trailer from the body.
 
 Default to terse: a typo fix gets a one-line body or none, a new rule with a non-obvious rationale gets a paragraph.
 Write what `git-hygiene-commit-message-format` would write.
@@ -105,15 +107,15 @@ It sets the PR title to the lead commit's subject and renders the body from that
 
 - **Unwrapped:** each paragraph and list item joined onto one line, with code blocks, tables and hard breaks kept as they are.
 - **Linked:** `path:line` references pinned to the commit's SHA, `repo#N` qualified to `owner/repo#N`, and `#N` references checked against the repository.
-- **Footer:** an invisible marker holding the head SHA and a digest of the body, then the attribution line.
+- **Footer:** an invisible `pr-body` marker holding the head SHA and a digest of the body, followed by the attribution line inherited from the commit range's `Assisted-by:` trailers (highest-tier model per harness, or omitted when no commit carries one).
 
 `sync` then writes the PR, reads it back and prints `created` or `synced` and the URL, or exits 1 when it didn't read back as sent.
 
 A PR whose base isn't the default branch belongs in a linked GitHub stack, as `github-workflow-pull-request-stacked` says.
 `sync` links the chain of open PRs below and above it with `gh stack link`, bottom to top, when it isn't linked yet, and `check` reports an unlinked one as drift with that command.
 
-- `--footer <text>`: the session's own attribution line, when it differs from the default.
-- `--no-footer`: where the session gives no attribution line.
+- `--footer <text>`: explicit override for the attribution line instead of inheriting from commit `Assisted-by:` trailers.
+- `--no-footer`: explicit override that omits the attribution line, keeping only the invisible `pr-body` marker.
 - `--draft`: open as a draft; ignored when re-syncing.
 
 It also re-syncs.

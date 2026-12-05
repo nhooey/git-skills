@@ -85,7 +85,8 @@ Symptoms that the body has drifted into WHAT:
   The subject already frames the change, and the commit date already says when.
   Start at the reason: "X dropped Y because…", not "This commit fixes an issue where…".
   "X now does Y" is a valid delta and stays.
-  Credit goes in a trailer (`Reported-by:`, `Co-authored-by:`), not prose.
+  Credit goes in a trailer (`Reported-by:`, `Co-authored-by:`, `Assisted-by:`), not prose.
+  Agent assistance uses `Assisted-by: <harness>:<model>` (preserving the model version, stamped mechanically by `git-marshal prepare-commit-msg`, which picks the highest-tier model involved and leaves human commits untouched).
 - **Reference material.**
   How the code works now (formats, JSON shapes, rules, exit codes, example output) belongs in the docs.
   Name the doc section; what the docs lack goes into them in the same commit.
