@@ -41,4 +41,5 @@ Load the relevant reference when working on that topic:
 ## Harness and tier companions
 
 - Claude Code hooks plugin, `Monitor` tool, `AskUserQuestion` splits, Claude in Chrome drafting, and preferences loading: [harness/claude-code.md](harness/claude-code.md)
+- Antigravity CLI background PR-set watcher (`run_command`, `--exit-on-event` re-arming, and auto-approval): [harness/antigravity.md](harness/antigravity.md)
 - Worked examples of canonical labels, status lines, comment blocks, and branch-rename recovery for smaller models: [model-tiers/standard.md](model-tiers/standard.md)
