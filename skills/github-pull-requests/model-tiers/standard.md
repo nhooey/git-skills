@@ -55,7 +55,7 @@ Because renaming a branch closes open PRs whose head it is:
 gh pr view <num> --json title,body,baseRefName > pr.json
 git branch -m <old> <new>
 git push -u origin <new>
-create-or-update-pull-request.sh sync --base "$(jq -r .baseRefName pr.json)" --head <new>
+git-marshal sync --base "$(jq -r .baseRefName pr.json)" --head <new>
 gh pr comment <old-num> --body "Superseded by #<new-num> after renaming the branch from \`<old>\` to \`<new>\`."
 gh pr close <old-num>
 git push origin --delete <old>

@@ -92,11 +92,11 @@ allowed() {
   allowed "echo 'gh pr edit 1 --body x'"
   allowed 'ls # gh pr create --fill'
   allowed $'git commit --file - <<\'EOF\'\nSubject\n\ngh pr create --fill copies trailers.\nEOF\ngit push'
-  allowed 'bash create-or-update-pull-request.sh sync --base main'
+  allowed 'git-marshal sync --base main'
 }
 
 @test "the program's own gh calls never reach the hook" {
-  allowed 'bash ~/.claude/skills/github-pull-requests/scripts/create-or-update-pull-request.sh sync'
+  allowed 'git-marshal -C /tmp/repo sync'
 }
 
 @test "the denial is a PreToolUse hookSpecificOutput" {

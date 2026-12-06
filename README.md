@@ -112,7 +112,7 @@ A plugin hook runs in every session and inside subagents, whether or not its ski
 
 | Hook | Event | Skill | Does |
 | --- | --- | --- | --- |
-| `pull-request-write-guard.sh` | `PreToolUse` on `Bash` | `github-pull-requests` | Denies `gh pr create` or `gh pr edit` with a title, body, or `--fill` flag, and `gh api` POST or PATCH to `pulls` with a title or body, naming `create-or-update-pull-request.sh` instead, and `gh pr edit --base` onto a branch other than the default one, naming `gh stack link`. `- Write guard: deny\|remind\|off` in the preferences file turns it down. |
+| `pull-request-write-guard.sh` | `PreToolUse` on `Bash` | `github-pull-requests` | Denies `gh pr create` or `gh pr edit` with a title, body, or `--fill` flag, and `gh api` POST or PATCH to `pulls` with a title or body, naming `git-marshal sync` instead, and `gh pr edit --base` onto a branch other than the default one, naming `gh stack link`. `- Write guard: deny\|remind\|off` in the preferences file turns it down. |
 | `pull-request-sync-check.sh` | `PostToolUse` on `Bash` | `github-pull-requests` | After a successful `git push`, re-syncs the branch's open PR from its commits with `git-marshal sync` (linking stacked PRs as needed) and reminds the session once to arm `git-marshal watch`; after `git commit --amend`, flags drift with `git-marshal check`. |
 
 ```sh
