@@ -1,0 +1,44 @@
+---
+name: github-pull-requests
+description: Load for GitHub PRs, issues, stacks, status lines, watchers, repo activity, gh CLI, browser drafts, and public-text privacy.
+tags: [workflow, style, team-stance]
+---
+
+# GitHub pull requests
+
+PR lifecycle, commit-mirrored PR bodies, stacked PRs, status reporting, background watching, repo activity, and `gh` CLI gotchas.
+
+## Core non-obvious policies
+
+- **One commit per PR by default:** several commits require an allowed reason (`refactor-split`, `vendored-import`, `run-snapshot`) declared in a `Multi-commit: <reason>` trailer on the lead commit, with each commit building and passing on its own.
+  Otherwise squash without `-i` (`git rebase --autosquash` or `git reset --soft $(git merge-base origin/<base> HEAD)`), write the message afresh, force-push with `--force-with-lease`, and re-sync.
+- **PR mirrors its commit:** title = lead commit subject, body = lead commit body plus the attribution footer inherited from `Assisted-by:` trailers; no `## Summary` or `## Test plan` template.
+  Always open and re-sync PRs with `git-marshal sync` (`scripts/create-or-update-pull-request.sh`), never `gh pr create --fill`, `gh pr edit --body`, or manual `gh api` body writes.
+- **Safe body edits on shared issues/PRs:** `gh issue edit` and `gh pr edit` overwrite without conflict checking; use `git-marshal edit-body` (`scripts/safe-body-edit.sh`) to check and three-way merge before saving.
+- **`gh` CLI traps:** `gh pr view --json` has no `merged` or `reviewThreads` field (use `state`/`mergedAt` and REST `pulls/<n>/comments`); use REST `PATCH` with `-f` (not `-F`) if `gh pr edit` hits Projects (classic) errors; GitHub blocks self-approval; renaming a branch closes open PRs whose head it is.
+- **Public text names nothing private:** check visibility with `gh repo view` before naming another repo in public text, and scan diffs, commits, and PR bodies for private repo names and `/Users/` or `/home/` paths before pushing.
+- **Canonical labels:** name issues and PRs as `[#N "title"](url)` (or `owner/repo#N "title"` across repos), commits as `` [`sha` "subject"](url) ``, and branches only in parentheses after their PR; fetch titles rather than guessing.
+- **Stacked PRs:** a PR based on another non-default branch belongs in a linked GitHub stack (`gh stack submit` / `gh stack link` in repos you control, `gh stack merge` instead of `gh pr merge`; fork-only stacks use draft PRs + `Depends on #N` + `git rebase --update-refs`).
+- **Status lines and tables:** report a single PR as `<status> <url> — **PR #<num>: <title>**` (🟡/🟢/🔴/🟣/⚪), open replies mentioning PRs/issues with a `References` list, and run `git-marshal status` (`scripts/pull-request-table.sh`) for sets of PRs.
+- **Background PR watcher:** after pushing to a branch with an open PR, arm `git-marshal watch --pr <num>` (`scripts/pull-request-monitor.sh`) and re-arm on expiry with `--quiet-initial`; treat `COMMENT-SELF` as a chat instruction and never reply on GitHub under the user's identity.
+- **Repo activity:** query a user's activity with `git-marshal activity` (`scripts/github-repo-activity.sh`), never the Events API.
+- **Interactive drafting and change-sets:** prompt with the multi-select change-set picker after edits (respecting saved push mode), and draft outward-facing GitHub comments/issues in the browser's Preview tab for the user to send.
+
+## Topic references
+
+Load the relevant reference when working on that topic:
+
+| Topic | Reference |
+| --- | --- |
+| Commit-mirrored PRs, `git-marshal render/sync/check`, single-commit policy | [references/mirrors-commit-and-single-commit.md](references/mirrors-commit-and-single-commit.md) |
+| `gh` CLI traps, `safe-body-edit.sh`, self-approval, branch rename recovery | [references/gh-cli-gotchas.md](references/gh-cli-gotchas.md) |
+| Public text privacy scan and canonical issue/PR/commit labels | [references/public-text-and-references.md](references/public-text-and-references.md) |
+| Stacked PRs (`gh stack`, Graphite `gt`, fork-only `Depends on`) | [references/stacked-pull-requests.md](references/stacked-pull-requests.md) |
+| PR status lines, `git-marshal status`, `git-marshal watch`, on-merge cleanup | [references/status-line-and-watcher.md](references/status-line-and-watcher.md) |
+| Per-user repository activity via `git-marshal activity` | [references/repo-activity.md](references/repo-activity.md) |
+| Change-set prompt rules and browser draft Preview workflow | [references/changeset-prompt-and-browser-draft.md](references/changeset-prompt-and-browser-draft.md) |
+
+## Harness and tier companions
+
+- Claude Code hooks plugin, `Monitor` tool, `AskUserQuestion` splits, Claude in Chrome drafting, and preferences loading: [harness/claude-code.md](harness/claude-code.md)
+- Worked examples of canonical labels, status lines, comment blocks, and branch-rename recovery for smaller models: [model-tiers/standard.md](model-tiers/standard.md)

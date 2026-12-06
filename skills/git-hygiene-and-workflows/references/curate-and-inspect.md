@@ -1,0 +1,22 @@
+# Inspect before committing and curate unpushed history
+
+## Inspect before committing
+
+1. Inspect the working tree before staging: `git status`, `git diff`, `git diff --stat`.
+2. Stage only paths owned by this commit (`git add <paths>`); split mixed concerns with `git add -p <paths>`, `git restore --staged -p <paths>`, or `git apply --cached <patch>` when no interactive terminal is available.
+3. Review `git diff --cached` for secrets/tokens, leftover debug logging (`console.log`, `dbg!`, `debugger;`, `binding.pry`), and unrelated formatting churn.
+4. Run fast local checks (tests, lint, typecheck) before committing.
+
+## Curate unpushed commits
+
+- **Squash noise before pushing:** fold throwaway commits ("fix typo", "oops", "wip", trial-and-error iterations) into their parent via `git rebase -i <base>` (or `GIT_SEQUENCE_EDITOR` non-interactively), preserving any real lesson in the surviving commit body or a code comment.
+- **Amend forward into unpushed commits:**
+  - Latest commit: stage changes, then `git commit --amend`.
+  - Older unpushed commit: `git commit --fixup=<sha>`, then `git rebase --autosquash <base>` (Git ≥ 2.44) or `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash <base>` (older Git).
+- Keep genuinely separate concerns as separate commits.
+- Once commits are pushed, follow [push-force-safely.md](push-force-safely.md) and re-sync any open PR.
+
+## Bundled advisory scripts
+
+- `scripts/inspect-staged-diff.sh`: scans staged added lines (or `git diff HEAD` for `-a`) for credentials, private keys, `.env` files, and debug logging; emits a non-blocking JSON `systemMessage`.
+- `scripts/detect-noise-commits.sh`: scans `@{push}..HEAD` (or `@{upstream}..HEAD`) on `git push` for noise subjects (`fixup!`, `squash!`, `amend!`, "fix typo", "oops", "wip"); emits a non-blocking JSON `systemMessage`.

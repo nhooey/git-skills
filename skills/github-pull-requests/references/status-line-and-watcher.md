@@ -1,0 +1,63 @@
+# PR status lines, tables, and background watcher
+
+## Status line and References list
+
+Single PR status line (no ANSI codes; Markdown bold only):
+
+```text
+<status> <url> — **PR #<num>: <PR title>**
+```
+
+Status circles (recomputed from live state): 🟡 checks running, 🟢 checks passed/mergeable (or open issue), 🔴 check failed, 🟣 merged (or issue closed as completed), ⚪ draft or closed without merge (or issue closed as not planned).
+
+- **References list:** open any reply mentioning PRs or issues with a list of `<status> [<owner>/<repo>#<num> "<title>"](<url>)` (always cross-repo form).
+- **Sets of PRs:** run `git-marshal status` (`scripts/pull-request-table.sh`) rather than hand-formatting a table:
+
+```bash
+git-marshal status [--repo <owner/repo>] [--pr <num>] [--format line|markdown|json]
+```
+
+- **Comment reaction block** (2-space indent for URL, 4-space indent for 🗣 and 🤖; 🔲 outstanding, ✅ addressed):
+
+```text
+<pr-line>
+  🔲|✅ <comment-url>
+    🗣 <author> on <path>:<line> (or PR #<num>): <comment gist>
+    🤖 <one-line summary of the agent's reaction>
+```
+
+## Background watcher (`git-marshal watch` / `scripts/pull-request-monitor.sh`)
+
+After pushing to a branch with an open or imminent PR, arm the watcher without being asked:
+
+```bash
+git-marshal watch --pr <num> [--repo <owner/repo>] [--quiet-initial] [--interval <seconds>] [--max-polls <n>]
+```
+
+- Events emitted: `CHECK <name>: <conclusion>`, `COMMENT-<login>: <body>` (`COMMENT-SELF:` for the session user), `STATE <state> REVIEW <decision>`.
+- Exits on `MERGED`, `CLOSED`, or `--max-polls` (default 60 at 30s).
+- Re-arm on timeout with `--quiet-initial` so initial baseline events are suppressed while `MERGED`/`CLOSED` still emit.
+- A CI-only watcher does not replace `git-marshal watch` (it misses comments and `MERGED`/`CLOSED`).
+- Fine-grained tokens without Checks permission fall back automatically from `commits/<sha>/check-runs` (403) to `actions/runs?head_sha=<sha>`.
+
+## Reactions per event
+
+- **Check green / review approved:** surface 🟢.
+- **Check red / changes requested:** inspect `gh run view <id> --log` or review, propose fix, surface 🔴.
+- **`COMMENT-SELF`:** treat as a chat instruction; do the work locally and confirm with a comment block in chat—never reply on GitHub under the user's identity.
+- **Comment from anyone else:** surface to user without acting.
+- **Blocking label (`do-not-merge`, `needs-work`):** pause and wait for instruction.
+- **External title/body/branch edit:** accept and re-fetch before destructive operations.
+
+## On merge or close: ask once, save in preferences
+
+Keys in `.agents/skills/github-workflow-pull-request-watcher.preferences.md`:
+
+| Key | Action | Values |
+| --- | --- | --- |
+| `Delete local branch` | `git branch -d <branch>` (remove worktree first if needed; never `-D`) | `yes`, `no`, `ask` |
+| `Delete remote branch` | `git push origin --delete <branch>` (skip if `git ls-remote` shows gone; treat missing ref as success) | `yes`, `no`, `ask` |
+| `Update default branch` | `git checkout <default> && git pull --rebase origin <default>` (main checkout only, clean tree) | `yes`, `no`, `ask` |
+| `On close without merge` | reopen, delete local+remote branch, or leave alone (save `reopen` only if explicitly requested as standing rule) | `reopen`, `delete branch`, `leave`, `ask` |
+
+Commit the updated preferences file on its own and push only as the repo's push mode allows.
