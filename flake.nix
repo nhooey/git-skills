@@ -64,15 +64,15 @@
         source = import ./source.nix;
         skillsDir = ./skills;
         packagePrefix = "agent-skill-";
+        extraDirs = [
+          "harness"
+          "model-tiers"
+        ];
         # Thin shims in these skills delegate to the compiled Rust binaries;
         # the Nix-built skills put them on each script's PATH.
         scriptInputs = {
-          git-workflow-tidy-branches = gitWorktreeManagerInputs;
-          github-hygiene-gh-cli-gotchas = gitMarshalInputs;
-          github-hygiene-pull-request-mirrors-commit = gitMarshalInputs;
-          github-workflow-pull-request-status-line = gitMarshalInputs;
-          github-workflow-pull-request-watcher = gitMarshalInputs;
-          github-workflow-repo-activity = gitMarshalInputs;
+          git-hygiene-and-workflows = gitWorktreeManagerInputs;
+          github-pull-requests = gitMarshalInputs;
         };
       };
 
@@ -84,92 +84,35 @@
       ];
 
       packs = {
-        # All 13 git-* skills.
+        # Local git hygiene and workflow umbrella skill.
         agent-skills-nhooey-git-all = [
-          "git-hygiene-avoid-sweeping-operations"
-          "git-hygiene-branch-naming"
-          "git-hygiene-commit-message-format"
-          "git-hygiene-conventional-commits"
-          "git-hygiene-gitignore"
-          "git-hygiene-no-history-in-tracked-files"
-          "git-hygiene-push-force-safely"
-          "git-hygiene-ssh-remotes"
-          "git-workflow-curate-unpushed"
-          "git-workflow-inspect-before-commit"
-          "git-workflow-push-mode"
-          "git-workflow-tidy-branches"
-          "git-workflow-tidy-worktrees"
+          "git-hygiene-and-workflows"
         ];
 
-        # All git-hygiene-* skills: rules-of-thumb (commit/branch style,
-        # safe force-push, no sweeping commands, SSH-by-default).
         agent-skills-nhooey-git-hygiene = [
-          "git-hygiene-avoid-sweeping-operations"
-          "git-hygiene-branch-naming"
-          "git-hygiene-commit-message-format"
-          "git-hygiene-conventional-commits"
-          "git-hygiene-gitignore"
-          "git-hygiene-no-history-in-tracked-files"
-          "git-hygiene-push-force-safely"
-          "git-hygiene-ssh-remotes"
+          "git-hygiene-and-workflows"
         ];
 
-        # All git-workflow-* skills: interactive / multi-step procedures.
         agent-skills-nhooey-git-workflow = [
-          "git-workflow-curate-unpushed"
-          "git-workflow-inspect-before-commit"
-          "git-workflow-push-mode"
-          "git-workflow-tidy-branches"
-          "git-workflow-tidy-worktrees"
+          "git-hygiene-and-workflows"
         ];
 
-        # All 15 github-* skills (includes the agent-tagged ones).
+        # All GitHub umbrella skills (pull requests + repo policies).
         agent-skills-nhooey-github-all = [
-          "github-hygiene-gh-cli-gotchas"
-          "github-hygiene-public-text-names-nothing-private"
-          "github-hygiene-pull-request-mirrors-commit"
-          "github-hygiene-refer-to-issues-and-pull-requests"
-          "github-hygiene-single-commit-pull-requests"
-          "github-policy-auto-delete-merged-branches"
-          "github-policy-codeowners"
-          "github-policy-merge-commits-only"
-          "github-policy-no-hosted-ci"
-          "github-policy-protect-default-branch"
-          "github-workflow-browser-draft-preview"
-          "github-workflow-pull-request-changeset-prompt"
-          "github-workflow-pull-request-stacked"
-          "github-workflow-pull-request-status-line"
-          "github-workflow-pull-request-watcher"
-          "github-workflow-repo-activity"
+          "github-pull-requests"
+          "github-repo-policies"
         ];
 
-        # All github-hygiene-* skills: PR-shape discipline, issue/PR references, nothing private in public text + `gh` CLI gotchas.
         agent-skills-nhooey-github-hygiene = [
-          "github-hygiene-gh-cli-gotchas"
-          "github-hygiene-public-text-names-nothing-private"
-          "github-hygiene-pull-request-mirrors-commit"
-          "github-hygiene-refer-to-issues-and-pull-requests"
-          "github-hygiene-single-commit-pull-requests"
+          "github-pull-requests"
         ];
 
-        # All github-policy-* skills: one-time repo configuration.
         agent-skills-nhooey-github-policy = [
-          "github-policy-auto-delete-merged-branches"
-          "github-policy-codeowners"
-          "github-policy-merge-commits-only"
-          "github-policy-no-hosted-ci"
-          "github-policy-protect-default-branch"
+          "github-repo-policies"
         ];
 
-        # All github-workflow-* skills: PR lifecycle, browser drafting, repo activity / agent
-        # behavior.
         agent-skills-nhooey-github-workflow = [
-          "github-workflow-browser-draft-preview"
-          "github-workflow-pull-request-changeset-prompt"
-          "github-workflow-pull-request-stacked"
-          "github-workflow-pull-request-status-line"
-          "github-workflow-pull-request-watcher"
-          "github-workflow-repo-activity"
+          "github-pull-requests"
         ];
       };
 
@@ -196,12 +139,12 @@
       # test it; the package copies it into the plugin's scripts/, and
       # plugin/hooks/hooks.json runs it from there.
       hookScripts = [
-        ./skills/github-hygiene-pull-request-mirrors-commit/scripts/pull-request-sync-check.sh
-        ./skills/github-hygiene-pull-request-mirrors-commit/scripts/pull-request-write-guard.sh
+        ./skills/github-pull-requests/scripts/pull-request-sync-check.sh
+        ./skills/github-pull-requests/scripts/pull-request-write-guard.sh
       ];
 
       # The PR body shim copied beside the hooks.
-      mirrorsCommitScripts = ./skills/github-hygiene-pull-request-mirrors-commit/scripts;
+      mirrorsCommitScripts = ./skills/github-pull-requests/scripts;
       hookPrograms = [
         "create-or-update-pull-request.sh"
       ];
@@ -296,7 +239,7 @@
           # other hook this git documents one that runs the repository's own.
           git-push-force-safely-hooks = pkgs.runCommand "git-push-force-safely-hooks" { } ''
             bash ${./scripts/write-forwarding-hooks.sh} \
-              ${./skills/git-hygiene-push-force-safely/scripts} "$out" \
+              ${./skills/git-hygiene-and-workflows/scripts} "$out" \
               ${pkgs.git}/share/man/man5/githooks.5.gz
           '';
         in

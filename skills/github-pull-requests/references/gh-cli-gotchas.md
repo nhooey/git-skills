@@ -1,0 +1,41 @@
+# `gh` CLI gotchas
+
+## 1. Body edits overwrite without conflict checking
+
+`gh issue edit --body-file`, `gh pr edit --body-file`, and REST `PATCH` replace the entire body with no compare-and-swap precondition.
+Use `git-marshal edit-body` (or `scripts/safe-body-edit.sh`) before saving any shared issue or PR body:
+
+```bash
+gh api repos/<owner>/<repo>/issues/<num> --jq .body | tr -d '\r' > base.md
+cp base.md new.md   # edit new.md
+git-marshal edit-body --repo <owner>/<repo> --pr <num> --base-file base.md --new-file new.md
+# or positional: safe-body-edit.sh <owner>/<repo> <num> base.md new.md
+```
+
+- Unchanged live body: PATCHes via REST and exits 0.
+- Changed live body: prints diff, writes `new.md.merged` (marking conflicting adjacent checklist lines), saves nothing, exits 1, and prints the rerun command.
+- For a single checkbox toggle, edit in the browser instead of resending the whole body.
+
+## 2. `gh pr view --json` rejects unexposed fields
+
+There is no `merged` field (use `state` or `mergedAt`) and no `reviewThreads` field (use REST `repos/<owner>/<repo>/pulls/<num>/comments`).
+Validate the field list with stderr visible before arming a loop (`gh pr view <num> --json state,statusCheckRollup,comments 2>&1 | head -1`) so `2>/dev/null || echo '{}'` does not silently hide `Unknown JSON field`.
+
+## 3. `gh pr edit` before 2.82.1 fails on Projects (classic)
+
+Older `gh` builds query the sunset `projectCards` field and exit 1 without applying the edit.
+Upgrade `gh`, or PATCH via REST with `-f` (raw string, not `-F` which coerces `true`/`false`/`null`/integers):
+
+```bash
+gh api --method PATCH "/repos/<owner>/<repo>/pulls/<num>" -f body="$(cat body.md)"
+```
+
+## 4. Self-approval blocked and stacked merge refusal
+
+- GitHub rejects `gh pr review --approve` on your own PR; in solo workflows merge directly (`gh pr merge <num> --merge --delete-branch`).
+- Stacked PRs refuse `gh pr merge`; merge them with `gh stack merge <num> --merge --yes` (note: a bare number matches a stack number before a PR number).
+
+## 5. Renaming a branch closes open PRs whose head it is
+
+`POST /repos/{owner}/{repo}/branches/{branch}/rename` closes every open PR whose head is `<branch>`.
+Check `gh pr list --state open --head <old> --json number,title` first; if an open PR exists, push the new branch name, open a replacement PR with `create-or-update-pull-request.sh sync`, comment `Superseded by #<new-num>`, close the old PR, and delete the old remote branch.

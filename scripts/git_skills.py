@@ -27,11 +27,8 @@ TAGS = frozenset(
     {"agent", "workflow", "interactive", "setup", "reference", "safety", "style", "team-stance"}
 )
 PACKS = (
-    "git-hygiene",
-    "git-workflow",
-    "github-hygiene",
-    "github-policy",
-    "github-workflow",
+    "git",
+    "github",
 )
 REQUIRED_KEYS = ("name", "description", "tags")
 FOLDER_NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")

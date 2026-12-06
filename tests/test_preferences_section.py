@@ -1,5 +1,5 @@
-"""The "Your preferences" section: its command line reads both preferences
-files from an installed skill.
+"""The "Your preferences" section in Claude Code harness companions: its command
+line reads both preferences files from an installed skill.
 
 An installed skill's folder is often a symlink into the Nix store,
 `~/.claude/skills/<skill> -> /nix/store/…/<skill>`, with the user's
@@ -17,12 +17,23 @@ from skill_scripts import SKILLS
 SECTIONS = tuple(
     sorted(
         path
-        for path in SKILLS.glob("*/SKILL.md")
+        for path in SKILLS.glob("*/harness/claude-code.md")
         if "## Your preferences" in path.read_text(encoding="utf-8").splitlines()
     )
 )
-# Every SKILL.md with a `!` line that reads a preferences file.
+# Every harness/claude-code.md with a `!` line that reads a preferences file.
 READERS = tuple(
+    sorted(
+        path
+        for path in SKILLS.glob("*/harness/claude-code.md")
+        if any(
+            line.startswith("!`") and ".preferences.md" in line
+            for line in path.read_text(encoding="utf-8").splitlines()
+        )
+    )
+)
+# SKILL.md files must remain harness-neutral (no Claude Code `!` directives).
+SKILL_MD_READERS = tuple(
     sorted(
         path
         for path in SKILLS.glob("*/SKILL.md")
@@ -32,6 +43,11 @@ READERS = tuple(
         )
     )
 )
+
+
+def skill_name(path):
+    """The skill folder name for `<skills>/<skill>/harness/claude-code.md`."""
+    return path.parent.parent.name
 
 
 def section(path):
@@ -78,20 +94,24 @@ def test_every_preferences_line_is_in_a_preferences_section():
     assert READERS == SECTIONS
 
 
-@pytest.mark.parametrize("path", SECTIONS, ids=lambda path: path.parent.name)
+def test_skill_md_remains_harness_neutral():
+    assert SKILL_MD_READERS == ()
+
+
+@pytest.mark.parametrize("path", SECTIONS, ids=skill_name)
 def test_the_line_prints_nothing_when_neither_file_exists(path, tmp_path):
-    skill_dir = tmp_path / "skills" / path.parent.name
+    skill_dir = tmp_path / "skills" / skill_name(path)
     skill_dir.mkdir(parents=True)
     assert run(command_line(path), skill_dir, tmp_path / "project") == ""
 
 
-@pytest.mark.parametrize("path", SECTIONS, ids=lambda path: path.parent.name)
+@pytest.mark.parametrize("path", SECTIONS, ids=skill_name)
 def test_the_line_reads_both_files_through_a_symlinked_skill_folder(path, tmp_path):
-    skill = path.parent.name
+    skill = skill_name(path)
     store = tmp_path / "nix" / "store" / "hash-skill" / "share" / "claude-skills" / skill
     store.mkdir(parents=True)
     (store.parent / f"{skill}.preferences.md").write_text("- Store: never\n", encoding="utf-8")
-    skills =tmp_path / "home dir" / ".claude" / "skills"
+    skills = tmp_path / "home dir" / ".claude" / "skills"
     skills.mkdir(parents=True)
     (skills / skill).symlink_to(store, target_is_directory=True)
     (skills / f"{skill}.preferences.md").write_text("- User: yes\n", encoding="utf-8")
