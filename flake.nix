@@ -12,13 +12,13 @@
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Read only for `lib.mkClaudePlugin`, which builds `hooks-plugin`. A
-    # plain source, not a flake: agent-plugins-nixpkgs takes this repository
-    # as an input to pass `hooks-plugin` through, and a flake input here
-    # would make the two lock files nest each other at every update.
-    agent-plugins-nixpkgs = {
-      url = "github:nhooey/agent-plugins-nixpkgs";
-      flake = false;
+    agent-plugins-nix = {
+      url = "github:nhooey/agent-plugins-nix";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        flake-parts.follows = "flake-parts";
+        treefmt-nix.follows = "treefmt-nix";
+      };
     };
     # `agent-skills-nix` is the builder library, not a skill — it turns skill
     # directories into installable flakes and aggregates them, and also exports
@@ -132,8 +132,6 @@
           skills = builtins.map (n: base.bySkillName.${system}.${n}) skillNames;
         };
 
-      claudePlugins = import "${inputs.agent-plugins-nixpkgs}/lib" { inherit (nixpkgs) lib; };
-
       # The hook scripts the `git-skills-hooks` plugin runs. Each stays in
       # its skill's scripts/, where the skill documents it and the checks
       # test it; the package copies it into the plugin's scripts/, and
@@ -229,7 +227,7 @@
           # through agent-plugins-nixpkgs: the PostToolUse sync check and
           # the PreToolUse write guard. scripts/copy-hook-scripts.sh copies
           # them in and puts `git-marshal` on each one's PATH.
-          hooks-plugin = claudePlugins.mkClaudePlugin pkgs {
+          hooks-plugin = inputs.agent-plugins-nix.lib.mkClaudePlugin pkgs {
             src = ./plugin;
             postPatch = "bash ${./scripts/copy-hook-scripts.sh} ${hookFiles} ${pkgs.lib.makeBinPath (gitMarshalInputs pkgs)}";
           };
