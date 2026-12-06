@@ -31,11 +31,12 @@ git-marshal status [--repo <owner/repo>] [--pr <num>] [--format line|markdown|js
 After pushing to a branch with an open or imminent PR, arm the watcher without being asked:
 
 ```bash
-git-marshal watch --pr <num> [--repo <owner/repo>] [--quiet-initial] [--interval <seconds>] [--max-polls <n>]
+git-marshal watch --pr <num|owner/repo#num> [--pr <owner/repo#num> ...] [--repo <owner/repo>] [--quiet-initial] [--exit-on-event] [--interval <seconds>] [--max-polls <n>]
 ```
 
 - Events emitted: `CHECK <name>: <conclusion>`, `COMMENT-<login>: <body>` (`COMMENT-SELF:` for the session user), `STATE <state> REVIEW <decision>`.
-- Exits on `MERGED`, `CLOSED`, or `--max-polls` (default 60 at 30s).
+- Repeat `--pr <owner/repo#num>` to watch a set of PRs (across repositories) in one process; pass `--exit-on-event` to exit on the first emitted event for reactive harnesses that wake on task exit.
+- Exits on `MERGED`, `CLOSED`, `--exit-on-event`, or `--max-polls` (default 60 at 30s).
 - Re-arm on timeout with `--quiet-initial` so initial baseline events are suppressed while `MERGED`/`CLOSED` still emit.
 - A CI-only watcher does not replace `git-marshal watch` (it misses comments and `MERGED`/`CLOSED`).
 - Fine-grained tokens without Checks permission fall back automatically from `commits/<sha>/check-runs` (403) to `actions/runs?head_sha=<sha>`.
