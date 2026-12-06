@@ -29,13 +29,13 @@ Preferences keys (defaults: `Multiple commits: refuse`, `Allowed reasons: refact
 - **Multi-commit synthesis:** the lead commit's body states only what no single commit says (how commits relate, why they share a PR, what to review across them) and references commits by their subject, never by copying their bodies.
 - **GitHub subject truncation:** GitHub clips subjects past ~72 characters; tighten the summary rather than a Conventional Commits scope.
 
-## `git-marshal` (`scripts/create-or-update-pull-request.sh`)
+## `git-marshal`
 
 Never open or edit a PR with `gh pr create`, `gh pr edit`, or `gh api` with a title, body, or `--fill`.
-Use `git-marshal` (or `scripts/create-or-update-pull-request.sh`):
+Run `git-marshal` directly from `PATH` (pass `-C <dir>` before the subcommand to target another repository or worktree without `cd`):
 
 ```bash
-git-marshal <render|sync|check> [--base <branch>] [--head <branch>] [--pr <N>] [--repo <owner/repo>] \
+git-marshal [-C <dir>] <render|sync|check> [--base <branch>] [--head <branch>] [--pr <N>] [--repo <owner/repo>] \
   [--range <a>..<b>] [--lead <sha>] [--trailers drop|keep] [--footer <text> | --no-footer] [--verbatim] [--quiet]
 # `sync` also accepts: [--draft] [--dropped-text-saved <file>] [--force]
 ```

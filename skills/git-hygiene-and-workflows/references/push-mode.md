@@ -22,7 +22,7 @@ When `gh` is unavailable or fails, the probe reports `unknown` and recommends Mo
   On a feature branch, push the branch only (never merge or open a PR) unless the saved Q2 answer says otherwise.
 - **Mode 2 — PRs always:** never push directly to main.
   On main with new commits, stop and ask (move commits to a feature branch, reset main to remote tip, push branch, open PR).
-  On a feature branch, push the branch and follow the saved Q3 answer; open or re-sync PRs via `git-marshal sync` (`create-or-update-pull-request.sh`), never `gh pr create`.
+  On a feature branch, push the branch and follow the saved Q3 answer; open or re-sync PRs via `git-marshal sync` on `PATH`, never `gh pr create`.
   Once the PR is open, stop; the user merges their own PRs.
 - **Mode 3 — Ask each time:** probe `gh pr list --head <branch> --state open` and ask before pushing.
 

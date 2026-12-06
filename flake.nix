@@ -140,12 +140,6 @@
         ./skills/github-pull-requests/scripts/pull-request-sync-check.sh
         ./skills/github-pull-requests/scripts/pull-request-write-guard.sh
       ];
-
-      # The PR body shim copied beside the hooks.
-      mirrorsCommitScripts = ./skills/github-pull-requests/scripts;
-      hookPrograms = [
-        "create-or-update-pull-request.sh"
-      ];
     in
     flake-parts.lib.mkFlake { inherit inputs; } {
       systems = import inputs.systems;
@@ -210,14 +204,9 @@
             text = builtins.readFile ./scripts/git-skills.sh;
           };
 
-          # The files the `git-skills-hooks` plugin's scripts/ holds, each
-          # under its own name: the hook scripts and the PR body program.
+          # The hook scripts the `git-skills-hooks` plugin's scripts/ holds.
           hookFiles = pkgs.linkFarm "git-skills-hook-files" (
-            builtins.map (name: {
-              inherit name;
-              path = "${mirrorsCommitScripts}/${name}";
-            }) hookPrograms
-            ++ builtins.map (script: {
+            builtins.map (script: {
               name = builtins.baseNameOf script;
               path = script;
             }) hookScripts

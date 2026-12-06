@@ -22,14 +22,14 @@ gh stack add -Am "feat: second change"
 gh stack submit --auto --open   # --auto avoids interactive editor in agent sessions
 ```
 
-- Re-sync each PR's title and body afterward with `create-or-update-pull-request.sh sync --base <branch below>`.
+- Re-sync each PR's title and body afterward with `git-marshal sync --base <branch below>`.
 - **Adopt an existing hand-built stack:** `gh stack init --base main <bottom> <top>` then `gh stack sync`; or without local tracking, `gh stack link <bottom> … <top>`.
 - **Merge:** use `gh stack merge <num> --merge --yes` (never `gh pr merge`, which fails on stacked PRs).
   Beware: a bare number matches a stack number before a PR number; when ambiguous, check out the stack and run `gh stack merge --merge --yes`.
 - **Sync after merge:** `gh stack sync --prune`; inspect stdout ("Stack synced" / "Branches synced") because non-interactive `sync` exits 0 even when stopped by divergence.
 - **Conflicts:** `gh stack rebase`, resolve, `git add <files>`, `gh stack rebase --continue` (or `--abort`).
   Keep other worktrees owning stack branches clean and idle during `rebase`/`sync`.
-- **If force-pushing PR branches is forbidden:** open each PR with `create-or-update-pull-request.sh sync --base <branch below>` (which runs `gh stack link`) and propagate lower changes via `git merge` instead of restacking.
+- **If force-pushing PR branches is forbidden:** open each PR with `git-marshal sync --base <branch below>` (which runs `gh stack link`) and propagate lower changes via `git merge` instead of restacking.
 - **Graphite (`gt`) for branching stacks:** `gt init --trunk main`, pass `--no-interactive` in agent sessions, `gt create -am ...`, `gt submit --stack`, `gt sync`.
 
 ## §B: Fork-only upstream

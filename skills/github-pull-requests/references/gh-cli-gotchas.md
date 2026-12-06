@@ -38,4 +38,4 @@ gh api --method PATCH "/repos/<owner>/<repo>/pulls/<num>" -f body="$(cat body.md
 ## 5. Renaming a branch closes open PRs whose head it is
 
 `POST /repos/{owner}/{repo}/branches/{branch}/rename` closes every open PR whose head is `<branch>`.
-Check `gh pr list --state open --head <old> --json number,title` first; if an open PR exists, push the new branch name, open a replacement PR with `create-or-update-pull-request.sh sync`, comment `Superseded by #<new-num>`, close the old PR, and delete the old remote branch.
+Check `gh pr list --state open --head <old> --json number,title` first; if an open PR exists, push the new branch name, open a replacement PR with `git-marshal sync`, comment `Superseded by #<new-num>`, close the old PR, and delete the old remote branch.
