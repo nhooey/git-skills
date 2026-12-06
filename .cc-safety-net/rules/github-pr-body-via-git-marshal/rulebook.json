@@ -1,0 +1,53 @@
+{
+  "rulebook_version": 2,
+  "name": "github-pr-body-via-git-marshal",
+  "version": "1.0.0",
+  "description": "Blocks raw `gh pr create` body/fill flags and raw `gh pr edit` body flags so pull request bodies go through `git-marshal sync` or `git-marshal edit-body`. Complements the `git-skills-hooks` PreToolUse write guard (`pull-request-write-guard.sh`), which delegates to `git-marshal guard`. Gaps: rulebook format 2 matches whole argv tokens, so `--flag=value` forms, combined short options, and `gh api` body writes are caught by `pull-request-write-guard.sh` instead.",
+  "author": "nhooey/git-skills",
+  "allowed_commands": ["gh"],
+  "rules": [
+    {
+      "name": "gh-pr-create-body",
+      "command": "gh",
+      "match": {
+        "command_path": ["pr", "create"],
+        "any_args": ["--body", "-b", "--body-file", "-F", "--fill", "--fill-first"]
+      },
+      "reason": "Writes a PR body outside the commit-mirrored workflow. Commit your changes, push the branch, and run `git-marshal sync` instead.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "gh-pr-edit-body",
+      "command": "gh",
+      "match": {
+        "command_path": ["pr", "edit"],
+        "any_args": ["--body", "-b", "--body-file", "-F"]
+      },
+      "reason": "Overwrites a PR body without conflict checking or commit mirroring. Use `git-marshal edit-body` for shared-body edits, or amend the commit and run `git-marshal sync`.",
+      "intent": "use_alternative"
+    }
+  ],
+  "tests": [
+    { "command": "gh pr create --body 'Why.'", "expect": "blocked", "rule": "gh-pr-create-body" },
+    { "command": "gh pr create -b 'Why.'", "expect": "blocked", "rule": "gh-pr-create-body" },
+    { "command": "gh pr create --body-file body.md", "expect": "blocked", "rule": "gh-pr-create-body" },
+    { "command": "gh pr create -F body.md", "expect": "blocked", "rule": "gh-pr-create-body" },
+    { "command": "gh pr create --fill", "expect": "blocked", "rule": "gh-pr-create-body" },
+    { "command": "gh pr create --fill-first --base main", "expect": "blocked", "rule": "gh-pr-create-body" },
+    { "command": "gh pr create --draft --fill", "expect": "blocked", "rule": "gh-pr-create-body" },
+    { "command": "gh pr edit 12 --body 'New.'", "expect": "blocked", "rule": "gh-pr-edit-body" },
+    { "command": "gh pr edit 12 -b 'New.'", "expect": "blocked", "rule": "gh-pr-edit-body" },
+    { "command": "gh pr edit 12 --body-file body.md", "expect": "blocked", "rule": "gh-pr-edit-body" },
+    { "command": "gh pr edit 12 -F body.md", "expect": "blocked", "rule": "gh-pr-edit-body" },
+    { "command": "gh pr view 12", "expect": "allowed" },
+    { "command": "gh pr view 12 --json body", "expect": "allowed" },
+    { "command": "gh pr list", "expect": "allowed" },
+    { "command": "gh pr status", "expect": "allowed" },
+    { "command": "gh pr checkout 12", "expect": "allowed" },
+    { "command": "gh pr merge 12 --merge", "expect": "allowed" },
+    { "command": "gh pr ready 12", "expect": "allowed" },
+    { "command": "gh pr close 12", "expect": "allowed" },
+    { "command": "gh pr edit 12 --add-label bug", "expect": "allowed" },
+    { "command": "gh pr create --web", "expect": "allowed" }
+  ]
+}

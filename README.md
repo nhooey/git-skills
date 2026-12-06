@@ -10,19 +10,21 @@ Three router skills group local git rules, GitHub pull request workflows, and Gi
 
 ## CC Safety Net rulebooks
 
-Two [CC Safety Net](https://github.com/kenryu42/claude-code-safety-net) rulebooks enforce named-path git discipline on top of CC Safety Net's built-in git rules:
+Three [CC Safety Net](https://github.com/kenryu42/claude-code-safety-net) rulebooks enforce named-path git discipline and commit-mirrored pull request bodies on top of CC Safety Net's built-in rules:
 
 - [`.cc-safety-net/rules/git-avoid-sweeping-operations/rulebook.json`](.cc-safety-net/rules/git-avoid-sweeping-operations/rulebook.json) blocks a subcommand used with a sweeping flag, such as `git add -A`, `git commit -a`, `git push --all`, and `--no-verify`.
   It uses rulebook format 1, which expands combined short options (`git commit -anm x`) and sees past global options (`git -C <dir> add -A`).
 - [`.cc-safety-net/rules/git-avoid-sweeping-operations-with-exclusions/rulebook.json`](.cc-safety-net/rules/git-avoid-sweeping-operations-with-exclusions/rulebook.json) blocks a bare `git stash` and `git config --global` writes.
   These rules need `exclude_args`, so this rulebook uses format 2.
   Format 2 does not see past `git -C <dir>`, so `git -C repo stash` is not caught.
+- [`.cc-safety-net/rules/github-pr-body-via-git-marshal/rulebook.json`](.cc-safety-net/rules/github-pr-body-via-git-marshal/rulebook.json) blocks raw `gh pr create` body/fill flags (`--body`, `-b`, `--body-file`, `-F`, `--fill`, `--fill-first`) and raw `gh pr edit` body flags (`--body`, `-b`, `--body-file`, `-F`), redirecting to `git-marshal sync` and `git-marshal edit-body`.
+  It uses format 2 to match two-level `gh pr <subcommand>` paths and complements the `git-skills-hooks` PreToolUse write guard.
 
 Run their test fixtures with `cc-safety-net rule verify`.
-The dev shell does not provide `cc-safety-net`, and `nix flake check` does not run them.
+The dev shell does not provide `cc-safety-net`, and `nix flake check` does not run `cc-safety-net rule verify`.
 
 ```bash
-cc-safety-net rule add nhooey/git-skills --only git-avoid-sweeping-operations git-avoid-sweeping-operations-with-exclusions --global
+cc-safety-net rule add nhooey/git-skills --only git-avoid-sweeping-operations git-avoid-sweeping-operations-with-exclusions github-pr-body-via-git-marshal --global
 ```
 
 ## Install

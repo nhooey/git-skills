@@ -47,3 +47,8 @@ git-marshal <render|sync|check> [--base <branch>] [--head <branch>] [--pr <N>] [
 - **Hand-edited bodies (exit 3):** fold live text into the commit message, push with `--force-with-lease`, and re-sync; or, for obsolete text, save the live body (`gh pr view <N> --json …`) and run `git-marshal sync --dropped-text-saved <file>`.
 - **Prose list warning:** `check` warns on sentences listing 3+ comma-separated items (`- Prose list warning: off` silences it).
 - Pass `--verbatim` only when exact byte-for-byte line breaks must reach GitHub.
+
+## CC Safety Net enforcement
+
+This repo also ships `.cc-safety-net/rules/github-pr-body-via-git-marshal/rulebook.json` (format 2), which blocks raw `gh pr create` body/fill flags (`--body`, `-b`, `--body-file`, `-F`, `--fill`, `--fill-first`) and raw `gh pr edit` body flags (`--body`, `-b`, `--body-file`, `-F`), redirecting to `git-marshal sync` and `git-marshal edit-body`.
+When a block reason is tagged `[github-pr-body-via-git-marshal/<rule>]`, use the named `git-marshal` command instead of working around it.

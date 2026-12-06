@@ -38,6 +38,7 @@ allowed() {
   denied 'gh pr create --fill-first --base main'
   denied 'gh pr create --title "Fix it" --body "Why."'
   denied 'gh pr create --body-file body.md'
+  denied 'gh pr create -F body.md'
   denied 'gh pr create --draft --fill'
   denied 'gh pr create --body=Why.'
   denied 'git push -u origin HEAD && gh pr create --fill'
@@ -48,6 +49,10 @@ allowed() {
 
 @test "gh pr edit with a title or body is denied" {
   denied 'gh pr edit 12 --body "New."'
+  denied 'gh pr edit 12 -b "New."'
+  denied 'gh pr edit 12 --body=New.'
+  denied 'gh pr edit 12 --body-file body.md'
+  denied 'gh pr edit 12 --body-file=body.md'
   denied 'gh pr edit --title New'
   denied 'gh pr edit 12 -F body.md'
 }
@@ -66,6 +71,12 @@ allowed() {
 
 @test "commands that only read, or change other fields, are allowed" {
   allowed 'gh pr view 12 --json body'
+  allowed 'gh pr list'
+  allowed 'gh pr status'
+  allowed 'gh pr checkout 12'
+  allowed 'gh pr merge 12 --merge'
+  allowed 'gh pr ready 12'
+  allowed 'gh pr close 12'
   allowed 'gh pr create --web'
   allowed 'gh pr edit 12 --add-label bug'
   allowed 'gh pr edit 12 --base main'
@@ -126,4 +137,37 @@ allowed() {
   [ -z "$output" ]
   run bash "$hook" < <(jq -n --arg cwd "$repo" '{tool_input: {command: "gh pr edit 1 --base main"}, cwd: $cwd}')
   [ "$(jq -r .hookSpecificOutput.permissionDecision <<<"$output")" = deny ]
+}
+
+@test "CC Safety Net rulebook blocks raw gh pr body flags and allows safe gh pr commands" {
+  rulebook="$BATS_TEST_DIRNAME/../../.cc-safety-net/rules/github-pr-body-via-git-marshal/rulebook.json"
+  [ -f "$rulebook" ]
+  jq -e '
+    .rulebook_version == 2
+    and .name == "github-pr-body-via-git-marshal"
+    and .allowed_commands == ["gh"]
+    and (.rules | length == 2)
+    and (.rules[] | select(.name == "gh-pr-create-body") | .reason | contains("git-marshal sync"))
+    and (.rules[] | select(.name == "gh-pr-edit-body") | .reason | contains("git-marshal edit-body"))
+    and (
+      .rules as $rules |
+      .tests | all(
+        . as $t |
+        ($t.command | split(" ")) as $toks |
+        ([
+          $rules[] |
+          select(
+            $toks[0] == .command
+            and $toks[1:(1 + (.match.command_path | length))] == .match.command_path
+            and (($toks[(1 + (.match.command_path | length)):] - .match.any_args | length) < ($toks[(1 + (.match.command_path | length)):] | length))
+          ) | .name
+        ]) as $matched |
+        if $t.expect == "blocked" then
+          ($matched | index($t.rule)) != null
+        else
+          ($matched | length) == 0
+        end
+      )
+    )
+  ' "$rulebook" >/dev/null
 }
