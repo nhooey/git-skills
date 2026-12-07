@@ -18,6 +18,7 @@ Local git rules, commit and branch conventions, push-mode selection, and branch 
 - **`.gitignore` and remotes:** anchor single-location patterns with leading `/`; keep personal/editor droppings out of project `.gitignore` (use global excludes); prefer SSH remotes (`git@github.com:<owner>/<repo>.git`) over HTTPS.
 - **Inspect and curate before pushing:** inspect `git status` and `git diff --cached` before committing; squash throwaway noise commits and amend forward (`git commit --fixup=<sha>` + `git rebase --autosquash <base>`) before pushing.
 - **Push workflow mode:** read the saved mode from `.agents/skills/git-workflow-push-mode.preferences.md` (Mode 1 direct to main, Mode 2 PRs always, Mode 3 ask each time); probe with `scripts/detect-push-mode.sh` and ask once if unset.
+- **Clean up worktrees and branches as you go:** remove linked worktrees (`git worktree remove`) and merged local branches (`git branch -d`) as soon as a PR merges or a disposable test/experiment task finishes; clear untracked build/cache artifacts, unlock locks you created before exiting, and archive unlanded, dirty, or `git cherry`-landed refs under `~/backups/` before removing.
 - **Tidy branches and worktrees:** report first with `git-worktree-manager branches` (`scripts/tidy-branches.sh`) or `worktrees status` / `worktrees sweep`, apply only approved actions, and archive unlanded commits, stashes, or files under `~/backups/` before removal.
 
 ## Topic references
@@ -34,7 +35,7 @@ Load the relevant reference when working on that topic:
 | Safe force-pushing and global `pre-push` hook forwarding | [references/push-force-safely.md](references/push-force-safely.md) |
 | Inspecting staged diffs and curating unpushed history | [references/curate-and-inspect.md](references/curate-and-inspect.md) |
 | Push workflow modes, detection probe, and question script | [references/push-mode.md](references/push-mode.md) |
-| Tidying branches, tidying worktrees, and `~/backups/` archiving | [references/tidy-branches-and-worktrees.md](references/tidy-branches-and-worktrees.md) |
+| Clean-as-you-go worktree teardown, tidying branches/worktrees, and `~/backups/` archiving | [references/tidy-branches-and-worktrees.md](references/tidy-branches-and-worktrees.md) |
 
 ## Harness and tier companions
 

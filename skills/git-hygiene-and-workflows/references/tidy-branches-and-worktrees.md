@@ -2,6 +2,19 @@
 
 Report first, apply second, and never remove anything whose content is not provably elsewhere or verified in `~/backups/`.
 
+## Clean up as you go
+
+Prevent worktree and branch buildup during normal work instead of deferring cleanup to periodic sweeps:
+
+- **Immediate post-merge and post-task teardown:** Once a PR merges or a read-only/experiment worktree finishes, remove the linked worktree (`git worktree remove <path>` or `worktrees finish <worktree>`) and delete its merged local branch (`git branch -d <branch>`) right away rather than leaving it for a future sweep.
+- **Disposable test and reproduction worktrees:** Remove any worktree created solely for a fail-first TDD run, mutation check, replay, or reproduction before finishing the task so dirty scratch worktrees never pile up.
+  Archive any non-ancestor commits worth keeping under `~/backups/` before removal.
+- **Clean generated and cache artifacts before leaving:** Remove untracked build or cache dirt (such as `__pycache__`, `.pyc`, or generated lock files) from a finished or merged worktree before exiting, because uncommitted files block automatic worktree sweepers and `git worktree remove`.
+- **Unlock before exiting:** If your session or task locks a worktree (`git worktree lock`), run `git worktree unlock <path>` before exiting so the worktree is not left stranded.
+  Never unlock a lock owned by a person or another active session.
+- **Content-landed branches (`git cherry`):** When a branch's patch has already landed on `origin/<default>` under a different commit SHA (squash or rebase merge, verified with `git cherry origin/<default> <branch>`), archive its ref under `~/backups/` first and remove the superseded worktree and branch promptly.
+- **Archive before forced removal:** Before force-removing any unlanded or dirty worktree, archive its commits, ref, and uncommitted files under `~/backups/` using the layout below so history is never lost.
+
 ## Tidying branches (`git-worktree-manager branches` / `scripts/tidy-branches.sh`)
 
 Run read-only first to plan:
