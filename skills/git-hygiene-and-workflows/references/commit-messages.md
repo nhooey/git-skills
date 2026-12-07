@@ -4,7 +4,7 @@
 
 - **Subject:** imperative mood, capitalized (unless Conventional Commits overrides case), under 72 characters (aim for ~50), no trailing period.
 - **Blank line** separating subject and body.
-- **Body:** wrapped at 72 columns, explaining why rather than what, opening with enough context for a reader new to the repo, naming files, commands, and flags explicitly.
+- **Body:** unwrapped paragraphs with one sentence per line (no mid-sentence 72-column hard wrapping, which `git-marshal check` refuses), explaining why rather than what, opening with enough context for a reader new to the repo, and naming files, commands, flags, environment variables, and code identifiers explicitly in backticks.
 - **Delta framing:** state what is now true and why (`timeout: 30s → 60s`), never narration filler ("This commit…", "I/we", "As requested").
 - **Skip the body** for self-explanatory typos, dependency bumps, or renames; always write one for breaking changes, security fixes, data migrations, and reverts.
 - **Technical symptom, not customer:** omit customer names, emails, and pasted ticket text.
@@ -27,9 +27,9 @@ Cut:
 ## GFM shaping for `git log` and PR rendering
 
 - Synthesis first; detail follows.
-- Enumerations of three or more parallel items use `-` lists with hanging-indent continuation lines wrapped at 72 columns and blank lines above and below.
+- Enumerations of three or more parallel items use `-` lists with unwrapped items (one sentence per line, no mid-sentence 72-column hard wrapping) and blank lines above and below.
 - Comparisons use Markdown tables with one row per line and blank lines above and below.
-- Wrap paths, flags, commands, and identifiers in backticks.
+- Wrap file paths, CLI flags, commands, environment variables, and code identifiers in backticks.
 - To preserve `##` headings against git's comment stripping, commit with `git commit -F <file>` or `--cleanup=scissors`, then verify with `git log -1 --format=%B`.
 
 ## Conventional Commits (opt-in)
