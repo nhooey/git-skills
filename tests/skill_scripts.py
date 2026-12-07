@@ -3,6 +3,7 @@ loads one whose file name isn't a module name, such as `tidy-branches.py`."""
 
 import importlib.util
 import pathlib
+import sys
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 SKILLS = REPO / "skills"
@@ -19,5 +20,6 @@ def load_script(skill, filename):
     path = scripts_dir(skill) / filename
     spec = importlib.util.spec_from_file_location(path.stem.replace("-", "_"), path)
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module

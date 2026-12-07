@@ -137,6 +137,8 @@
       # test it; the package copies it into the plugin's scripts/, and
       # plugin/hooks/hooks.json runs it from there.
       hookScripts = [
+        ./skills/git-hygiene-and-workflows/scripts/record-model-usage.sh
+        ./skills/git-hygiene-and-workflows/scripts/record_model_usage.py
         ./skills/github-pull-requests/scripts/pull-request-sync-check.sh
         ./skills/github-pull-requests/scripts/pull-request-write-guard.sh
       ];
@@ -213,12 +215,15 @@
           );
 
           # `git-skills-hooks`: a hooks-only Claude Code plugin, installed
-          # through agent-plugins-nixpkgs: the PostToolUse sync check and
-          # the PreToolUse write guard. scripts/copy-hook-scripts.sh copies
-          # them in and puts `git-marshal` on each one's PATH.
+          # through agent-plugins-nixpkgs: the PostToolUse sync check, the
+          # PreToolUse write guard, and the Stop/SubagentStop model usage
+          # counter. scripts/copy-hook-scripts.sh copies them in and puts
+          # `git-marshal` and `python3` on each Bash script's PATH.
           hooks-plugin = inputs.agent-plugins-nix.lib.mkClaudePlugin pkgs {
             src = ./plugin;
-            postPatch = "bash ${./scripts/copy-hook-scripts.sh} ${hookFiles} ${pkgs.lib.makeBinPath (gitMarshalInputs pkgs)}";
+            postPatch = "bash ${./scripts/copy-hook-scripts.sh} ${hookFiles} ${
+              pkgs.lib.makeBinPath (gitMarshalInputs pkgs ++ [ pkgs.python3 ])
+            }";
           };
 
           # A directory for a global `core.hooksPath`: the `pre-push` hook

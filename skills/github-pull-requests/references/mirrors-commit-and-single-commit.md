@@ -24,7 +24,7 @@ Preferences keys (defaults: `Multiple commits: refuse`, `Allowed reasons: refact
 
 ## PR mirrors its commit
 
-- **Title = lead commit subject, body = lead commit body + attribution footer** (inherited from `Assisted-by: <harness>:<model>` trailers, taking the highest-tier model per harness and omitting the line when none exists, keeping only the invisible `pr-body` marker).
+- **Title = lead commit subject, body = lead commit body + attribution footer** (inherited from `Assisted-by: <harness>:<model>` trailers across the commit range, merged in first-seen order from the lead commit and omitting the line when none exists, keeping only the invisible `pr-body` marker; see `git-hygiene-and-workflows` `references/commit-messages.md` for how commits stamp `Assisted-by:`).
 - **No default PR template:** omit `## Summary` and `## Test plan` unless explicitly requested or required by a checked-in template.
 - **Formatting:** wrap file paths, CLI flags, commands, environment variables, and code identifiers in backticks, and keep body paragraphs unwrapped (one sentence per line, no mid-sentence 72-column hard wrapping).
 - **Multi-commit synthesis:** the lead commit's body states only what no single commit says (how commits relate, why they share a PR, what to review across them) and references commits by their subject, never by copying their bodies.

@@ -10,7 +10,8 @@
 - **Technical symptom, not customer:** omit customer names, emails, and pasted ticket text.
 - **Code references:** plain `` `path:line` `` or `` `path:start-end` `` from repo root, never URLs (PR tooling links and pins them to the commit SHA).
 - **Trailers:** credit goes in trailers (`Reported-by:`, `Co-authored-by:`, `Assisted-by: <harness>:<model>`).
-  `git-marshal prepare-commit-msg` stamps `Assisted-by:` mechanically, picking the highest-tier model involved and leaving human commits untouched.
+  In Claude Code, the `git-skills-hooks` plugin's `Stop` and `SubagentStop` hooks (`scripts/record-model-usage.sh`) maintain a per-session output-token count file under `${GIT_MARSHAL_MODEL_COUNTS_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/git-marshal/model-counts}/<session_id>.json`.
+  `git-marshal prepare-commit-msg` reads that count file and stamps an `Assisted-by: <harness>:<model>` trailer for every contributing model in descending output-token share order (ties broken alphabetically), leaving human commits untouched.
 
 ## Drift modes to cut
 
