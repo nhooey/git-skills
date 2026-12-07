@@ -183,11 +183,11 @@
         "treefmt-nix": "treefmt-nix_3"
       },
       "locked": {
-        "lastModified": 1796387849,
-        "narHash": "sha256-nNbsfC5rB2PzvfSxifcwScDLeoaTfFP5lpFP61JAZXs=",
+        "lastModified": 1796653737,
+        "narHash": "sha256-2s3Cm3Be2LplfXxoczsMGcVyPlOpfH0KY997KHwHtvc=",
         "owner": "nhooey",
         "repo": "git-worktree-manager",
-        "rev": "9a28fdf11aa14c61b67d7ab2d99270b69651c312",
+        "rev": "31abcf015fd592cd6877e2e1446cf3a0a70f6f7e",
         "type": "github"
       },
       "original": {
