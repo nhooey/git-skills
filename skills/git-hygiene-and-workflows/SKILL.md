@@ -12,7 +12,8 @@ Local git rules, commit and branch conventions, push-mode selection, and branch 
 
 - **Name paths and refs explicitly:** avoid sweeping commands (`git add -A`, `git commit -a`, `git reset --hard`, `git clean -f`, bare `git stash`, `git branch -D`, `git push --all`, `--no-verify`); prefer refusing variants (`git reset --keep`, `git branch -d`, `git clean -n`).
 - **Force-push safely:** use `git push --force-with-lease --force-if-includes` (or `--force-with-lease=<branch>:<expected-sha>`), never plain `--force` or `-f`.
-- **Commit format:** imperative subject under 72 chars (target ~50, no trailing period), blank line, body wrapped at 72 explaining why not what, ≤4 paragraphs; code references as plain `` `path:line` ``; agent assistance stamped as `Assisted-by: <harness>:<model>` trailer.
+- **Commit format:** imperative subject under 72 chars (target ~50, no trailing period), blank line, unwrapped body (one sentence per line, no mid-sentence 72-column hard wrapping) explaining why not what, ≤4 paragraphs.
+  Wrap file paths, CLI flags, commands, environment variables, and code identifiers in backticks (code references as plain `` `path:line` ``), and stamp agent assistance as an `Assisted-by: <harness>:<model>` trailer.
 - **Branch names:** long, descriptive, dash-separated, autocomplete-friendly (3–6 words); no leading dates, bare tickets, or counter suffixes; name rename branches after the new name.
 - **Timeless tracked files:** tracked files state current state only; rationale and history belong in commit messages (`CHANGELOG.md`, ADRs, and migration guides exempt).
 - **`.gitignore` and remotes:** anchor single-location patterns with leading `/`; keep personal/editor droppings out of project `.gitignore` (use global excludes); prefer SSH remotes (`git@github.com:<owner>/<repo>.git`) over HTTPS.
