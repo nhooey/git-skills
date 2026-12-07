@@ -29,3 +29,4 @@ Always fetch titles and subjects verbatim (`gh pr view`, `gh issue view`, `git l
 
 On GitHub surfaces where `#N` autolinks, still include `"title"` so readers do not have to hover.
 Link only the first mention in a paragraph; repeat `#N "title"` on subsequent mentions rather than "it" or "the second PR".
+When a reply already links a PR or issue inline with its status circle and URL, do not repeat it in a separate `References` section (see [status-line-and-watcher.md](status-line-and-watcher.md)).

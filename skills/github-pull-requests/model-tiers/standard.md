@@ -26,7 +26,7 @@ Branch (in parentheses after its PR):
 
 ## Status line, References list, and comment block
 
-References list at the top of a reply:
+References list (only for PRs or issues mentioned without an inline status circle and link; omit when every mentioned item is already linked inline):
 
 ```markdown
 - 🔴 [jlesquembre/clj-nix#181 "Update babashka version"](https://github.com/jlesquembre/clj-nix/pull/181)
