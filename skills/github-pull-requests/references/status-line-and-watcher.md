@@ -10,7 +10,8 @@ Single PR status line (no ANSI codes; Markdown bold only):
 
 Status circles (recomputed from live state): 🟡 checks running, 🟢 checks passed/mergeable (or open issue), 🔴 check failed, 🟣 merged (or issue closed as completed), ⚪ draft or closed without merge (or issue closed as not planned).
 
-- **References list:** open any reply mentioning PRs or issues with a list of `<status> [<owner>/<repo>#<num> "<title>"](<url>)` (always cross-repo form).
+- **References list:** include a `References` list of `<status> [<owner>/<repo>#<num> "<title>"](<url>)` (always cross-repo form) only for PRs or issues mentioned in the reply by bare number or title without an inline status circle and URL.
+  Omit the `References` list altogether when every PR or issue in the reply is already linked inline with its status circle and URL; never duplicate inline-linked items in a trailing `References` section.
 - **Sets of PRs:** run `git-marshal status` (`scripts/pull-request-table.sh`) rather than hand-formatting a table:
 
 ```bash
