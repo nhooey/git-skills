@@ -20,7 +20,7 @@ To let Claude Code force-push rebased feature branches without prompting, pair t
 
 ## Interactive pickers
 
-Use `AskUserQuestion` with the fixed literal prefixes defined in [../references/push-mode.md](../references/push-mode.md) and [../references/tidy-branches-and-worktrees.md](../references/tidy-branches-and-worktrees.md).
+Use `AskUserQuestion` with the fixed literal prefixes defined in [../references/push-mode.md](../references/push-mode.md), [../references/worktree-lifecycle.md](../references/worktree-lifecycle.md), and [../references/retire-landed-branches.md](../references/retire-landed-branches.md).
 For branch tidying, open each multi-select with `All` and `None` first.
 
 ## Your preferences
@@ -29,4 +29,4 @@ For branch tidying, open each multi-select with `All` and `None` first.
 
 If your agent does not run the line above, read `git-hygiene-and-workflows.preferences.md` beside this skill's folder, then `.agents/skills/git-hygiene-and-workflows.preferences.md` in the project.
 Project preferences override user preferences, which override defaults.
-Also check `.agents/skills/git-workflow-push-mode.preferences.md`, `.agents/skills/git-workflow-tidy-branches.preferences.md`, and `.agents/skills/git-workflow-tidy-worktrees.preferences.md` when present.
+Also check `.agents/skills/git-workflow-push-mode.preferences.md`, `.agents/skills/git-workflow-retire-landed-branches.preferences.md`, and `.agents/skills/git-workflow-worktree-lifecycle.preferences.md` when present.
