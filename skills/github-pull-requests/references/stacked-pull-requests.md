@@ -51,3 +51,11 @@ git push --force-with-lease origin <branch-1> <branch-2>   # name every moved br
 ## §C: Upstream with topic-branch push grant
 
 Confirm `origin` = fork and `upstream` = target repo, apply the project's required branch prefix (including trailing `/`), and check whether the project's merge bots support native stacks before choosing `gh stack` over `gt`.
+
+## Batch-rebasing stacks and parallel waves
+
+When multiple open pull requests need rebasing after a default-branch merge, rebase them in a single pass instead of launching `N` concurrent full `nix flake check` builds that thrash CPU and the Nix daemon:
+
+- **Fast per-PR verification:** run a cheap compile, lint, or unit check (`cargo clippy --all-targets`, fast unit tests, `plans check`, formatter) on each rebased branch as you go.
+- **One batched heavy check:** run one authoritative heavy check (`nix flake check` or the full integration suite) on the stack tip or on a throwaway integration merge of the rebased branches.
+- **Plumbing exception:** always run a standalone full check for any PR touching build or flake plumbing or lockfiles (`flake.nix`, `Cargo.toml`, `*.lock`, or Nix modules) so dependency or build-graph regressions stay isolated.
