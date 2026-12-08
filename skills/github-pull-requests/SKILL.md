@@ -10,7 +10,7 @@ PR lifecycle, commit-mirrored PR bodies, stacked PRs, status reporting, backgrou
 
 ## Core non-obvious policies
 
-- **One commit per PR by default:** several commits require an allowed reason (`refactor-split`, `vendored-import`, `run-snapshot`) declared in a `Multi-commit: <reason>` trailer on the lead commit, with each commit building and passing on its own.
+- **One commit per PR by default:** several commits require an allowed reason (`refactor-split`, `vendored-import`, `run-snapshot`, `subtree-import`) declared in a `Multi-commit: <reason>` trailer on the lead commit, with each commit building and passing on its own (pass `--allow-merge-commits` for subtree imports).
   Otherwise squash without `-i` (`git rebase --autosquash` or `git reset --soft $(git merge-base origin/<base> HEAD)`), write the message afresh, force-push with `--force-with-lease`, and re-sync.
 - **PR mirrors its commit:** title = lead commit subject, body = lead commit body plus the attribution footer inherited from `Assisted-by:` trailers; no `## Summary` or `## Test plan` template.
   Wrap file paths, CLI flags, commands, environment variables, and code identifiers in backticks, and keep paragraphs unwrapped (one sentence per line, no mid-sentence 72-column hard wrapping).

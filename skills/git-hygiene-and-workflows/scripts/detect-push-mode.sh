@@ -38,8 +38,22 @@ if ! command -v gh >/dev/null 2>&1; then
   exit 0
 fi
 
+run_gh() {
+  local reason=$1
+  shift
+  if [ -n "${GH_TOKEN:-}" ] || [ -n "${GITHUB_TOKEN:-}" ]; then
+    gh "$@"
+  elif command -v git-marshal >/dev/null 2>&1; then
+    local effective_reason=${SECRETSPEC_REASON:-$reason}
+    git-marshal auth exec --quiet --reason "$effective_reason" -- gh "$@"
+  else
+    gh "$@"
+  fi
+}
+
 # Has this repo ever had a PR? 0 -> Mode 1 plausible; >=1 -> Mode 2.
-history_count=$(gh pr list --state all --limit 1 --json number --jq 'length' 2>/dev/null)
+history_count=$(run_gh "Check pull request history for push mode detection" \
+  pr list --state all --limit 1 --json number --jq 'length' 2>/dev/null)
 if [ -z "$history_count" ]; then
   echo "pr_history=unknown"
   echo "open_pr=unknown"
@@ -57,7 +71,8 @@ fi
 
 # Is there already an open PR for the current branch?
 if [ "$branch" != "DETACHED" ]; then
-  open_pr=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty' 2>/dev/null)
+  open_pr=$(run_gh "Check open pull request for branch $branch" \
+    pr list --head "$branch" --state open --json number --jq '.[0].number // empty' 2>/dev/null)
   echo "open_pr=${open_pr:-none}"
 else
   echo "open_pr=none"

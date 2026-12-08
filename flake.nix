@@ -71,7 +71,7 @@
         # Thin shims in these skills delegate to the compiled Rust binaries;
         # the Nix-built skills put them on each script's PATH.
         scriptInputs = {
-          git-hygiene-and-workflows = gitWorktreeManagerInputs;
+          git-hygiene-and-workflows = pkgs: gitWorktreeManagerInputs pkgs ++ gitMarshalInputs pkgs;
           github-pull-requests = gitMarshalInputs;
         };
       };

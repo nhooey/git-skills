@@ -262,12 +262,34 @@ fi
 
 command -v gh >/dev/null 2>&1 || exit 0
 
-pr=$(gh pr list --head "$branch" --state open \
-  --json number,url --jq '.[0] // empty' 2>/dev/null)
+run_gh() {
+  reason=$1
+  shift
+  if [ -n "${GH_TOKEN:-}" ] || [ -n "${GITHUB_TOKEN:-}" ]; then
+    gh "$@"
+  elif command -v git-marshal >/dev/null 2>&1; then
+    effective_reason=${SECRETSPEC_REASON:-$reason}
+    git-marshal auth exec --quiet --reason "$effective_reason" -- gh "$@"
+  else
+    gh "$@"
+  fi
+}
+
+pr=$(run_gh "Look up open pull request for branch $branch" \
+  pr list --head "$branch" --state open \
+  --json number,url,body --jq '.[0] // empty' 2>/dev/null)
 [ -n "$pr" ] || exit 0
 
 pr_num=$(printf '%s' "$pr" | jq -r '.number')
 pr_url=$(printf '%s' "$pr" | jq -r '.url // ""')
+pr_no_footer=$(printf '%s' "$pr" | jq -r '
+  (.body // "") | gsub("\r"; "") | split("\n") as $lines
+  | ([range(0; $lines | length) | select($lines[.] | test("^\\[//\\]: # \\(pr-body:"))] | last) as $idx
+  | if $idx == null then "false"
+    elif ($lines[($idx + 1):] | map(gsub("^\\s+|\\s+$"; "")) | any(. != "")) then "false"
+    else "true"
+    end
+' 2>/dev/null) || pr_no_footer="false"
 repo=$(printf '%s' "$pr_url" | sed -nE 's|^https?://[^/]+/([^/]+/[^/]+)/pull/[0-9]+.*$|\1|p')
 pr_label="#${pr_num}${repo:+ ($repo)}"
 
@@ -281,13 +303,11 @@ fi
 
 if command -v git-marshal >/dev/null 2>&1; then
   if [ "$is_push" -eq 1 ] && [ "$outcome" = ok ]; then
-    if [ -n "$repo" ]; then
-      out=$(git-marshal sync --head "$branch" --repo "$repo" 2>&1)
-      rc=$?
-    else
-      out=$(git-marshal sync --head "$branch" 2>&1)
-      rc=$?
-    fi
+    set -- sync --head "$branch"
+    [ -n "$repo" ] && set -- "$@" --repo "$repo"
+    [ "$pr_no_footer" = true ] && set -- "$@" --no-footer
+    out=$(git-marshal "$@" 2>&1)
+    rc=$?
     case $rc in
     0)
       case "$out" in
@@ -309,20 +329,14 @@ ${out}"
       ;;
     esac
   elif [ "$is_amend" -eq 1 ]; then
-    if [ -n "$repo" ]; then
-      if ! git-marshal check --quiet --head "$branch" --repo "$repo" >/dev/null 2>&1; then
-        out=$(git-marshal check --head "$branch" --repo "$repo" 2>&1 || true)
-        sync_msg="PR ${pr_label} on branch \`${branch}\` no longer matches its commits. Push, then re-sync it with \`git-marshal sync\`.
+    set -- check --head "$branch"
+    [ -n "$repo" ] && set -- "$@" --repo "$repo"
+    [ "$pr_no_footer" = true ] && set -- "$@" --no-footer
+    if ! git-marshal "$@" --quiet >/dev/null 2>&1; then
+      out=$(git-marshal "$@" 2>&1 || true)
+      sync_msg="PR ${pr_label} on branch \`${branch}\` no longer matches its commits. Push, then re-sync it with \`git-marshal sync\`.
 
 ${out}"
-      fi
-    else
-      if ! git-marshal check --quiet --head "$branch" >/dev/null 2>&1; then
-        out=$(git-marshal check --head "$branch" 2>&1 || true)
-        sync_msg="PR ${pr_label} on branch \`${branch}\` no longer matches its commits. Push, then re-sync it with \`git-marshal sync\`.
-
-${out}"
-      fi
     fi
   fi
 fi
