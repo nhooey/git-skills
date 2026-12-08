@@ -14,6 +14,7 @@ bash scripts/detect-push-mode.sh
 # recommended_mode=1|2
 ```
 
+When `GH_TOKEN` and `GITHUB_TOKEN` are unset, the probe invokes `gh` through `git-marshal auth exec` (honoring `SECRETSPEC_REASON`) so SecretSpec auth applies automatically.
 When `gh` is unavailable or fails, the probe reports `unknown` and recommends Mode 2.
 
 ## The three modes

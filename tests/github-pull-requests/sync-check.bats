@@ -10,6 +10,7 @@ setup() {
   export CLAUDE_PROJECT_DIR="$BATS_TEST_TMPDIR/repo"
   export GIT_CONFIG_NOSYSTEM=1
   export TMPDIR="$BATS_TEST_TMPDIR"
+  export GH_TOKEN="test-token"
   mkdir -p "$HOME" "$bin"
 
   repo=$CLAUDE_PROJECT_DIR
@@ -173,4 +174,101 @@ opened https://github.com/octo/gamma/pull/56"
   [ "$status" -eq 0 ]
   [[ "$(jq -r .hookSpecificOutput.additionalContext <<<"$output")" == *"git-marshal watch --quiet-initial --exit-on-event --pr octo/gamma#56"* ]]
   [[ "$(jq -r .hookSpecificOutput.additionalContext <<<"$output")" != *"octo/alpha#12"* ]]
+}
+
+@test "wraps gh pr list with git-marshal auth exec when GH_TOKEN and GITHUB_TOKEN are unset" {
+  log="$BATS_TEST_TMPDIR/marshal.log"
+  cat >"$bin/git-marshal" <<EOF
+#!/bin/sh
+printf '%s\n' "\$*" >>"$log"
+if [ "\$1" = "auth" ] && [ "\$2" = "exec" ]; then
+  while [ "\$#" -gt 0 ] && [ "\$1" != "--" ]; do shift; done
+  [ "\$1" = "--" ] && shift
+  exec "\$@"
+fi
+echo "synced https://github.com/octo/widgets/pull/7"
+EOF
+  chmod u+x "$bin/git-marshal"
+
+  run env -u GH_TOKEN -u GITHUB_TOKEN SECRETSPEC_REASON="Custom hook reason" PATH="$bin:$PATH" sh "$hook" < <(
+    jq -n --arg c "git push -u origin feature" --arg cwd "$repo" \
+      '{tool_name:"Bash", tool_input:{command:$c}, tool_response:{exit_code:0}, cwd:$cwd, session_id:"sess-auth-exec"}'
+  )
+  [ "$status" -eq 0 ]
+  [[ "$(jq -r .systemMessage <<<"$output")" == *"Re-synced PR #7 (octo/widgets)"* ]]
+  grep -qF 'auth exec --quiet --reason Custom hook reason -- gh pr list' "$log"
+}
+
+@test "passes --no-footer to git-marshal sync and check when live PR marker has no attribution footer" {
+  log="$BATS_TEST_TMPDIR/no-footer.log"
+  cat >"$bin/gh" <<'EOF'
+#!/bin/sh
+printf '%s\n' '{"number":7,"url":"https://github.com/octo/widgets/pull/7","body":"Why.\n\n[//]: # (pr-body: generated from deadbeef; digest 1234)\n"}'
+EOF
+  chmod u+x "$bin/gh"
+
+  cat >"$bin/git-marshal" <<EOF
+#!/bin/sh
+printf '%s\n' "\$*" >>"$log"
+if [ "\$1" = "sync" ]; then
+  echo "synced https://github.com/octo/widgets/pull/7"
+fi
+exit 0
+EOF
+  chmod u+x "$bin/git-marshal"
+
+  run_antigravity_hook "git push -u origin feature" "ag-no-footer-push"
+  [ "$status" -eq 0 ]
+  grep -qE '^sync --head feature --repo octo/widgets --no-footer$' "$log"
+
+  run_antigravity_hook "git commit --amend --no-edit" "ag-no-footer-amend"
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+  grep -qE '^check --head feature --repo octo/widgets --no-footer --quiet$' "$log"
+}
+
+@test "omits --no-footer when live PR marker is followed by an attribution footer" {
+  log="$BATS_TEST_TMPDIR/with-footer.log"
+  cat >"$bin/gh" <<'EOF'
+#!/bin/sh
+printf '%s\n' '{"number":7,"url":"https://github.com/octo/widgets/pull/7","body":"Why.\n\n[//]: # (pr-body: generated from deadbeef; digest 1234)\nAssisted by antigravity:gemini-3-pro\n"}'
+EOF
+  chmod u+x "$bin/gh"
+
+  cat >"$bin/git-marshal" <<EOF
+#!/bin/sh
+printf '%s\n' "\$*" >>"$log"
+if [ "\$1" = "sync" ]; then
+  echo "synced https://github.com/octo/widgets/pull/7"
+fi
+exit 0
+EOF
+  chmod u+x "$bin/git-marshal"
+
+  run_antigravity_hook "git push -u origin feature" "ag-with-footer-push"
+  [ "$status" -eq 0 ]
+  grep -qE '^sync --head feature --repo octo/widgets$' "$log"
+}
+
+@test "offline fast paths never invoke git-marshal auth exec or secretspec when tokens are unset" {
+  cat >"$bin/secretspec" <<'EOF'
+#!/bin/sh
+echo "secretspec must not be invoked" >&2
+exit 99
+EOF
+  chmod u+x "$bin/secretspec"
+
+  cat >"$bin/git-marshal" <<'EOF'
+#!/bin/sh
+echo "git-marshal must not be invoked" >&2
+exit 99
+EOF
+  chmod u+x "$bin/git-marshal"
+
+  run env -u GH_TOKEN -u GITHUB_TOKEN PATH="$bin:$PATH" sh "$hook" < <(
+    jq -n --arg c "git-marshal sync --range origin/main..HEAD" --arg cwd "$repo" \
+      '{tool_name:"run_command", tool_input:{CommandLine:$c}, tool_response:{exit_code:0, stdout:"created https://github.com/octo/widgets/pull/42"}, cwd:$cwd, session_id:"ag-offline-sync"}'
+  )
+  [ "$status" -eq 0 ]
+  [[ "$(jq -r .hookSpecificOutput.additionalContext <<<"$output")" == *"--pr octo/widgets#42"* ]]
 }

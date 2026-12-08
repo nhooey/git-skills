@@ -5,10 +5,10 @@
 The `git-skills-hooks` plugin wires `scripts/pull-request-sync-check.sh` as a `PostToolUse` hook matching `Bash|run_command`.
 It extracts the command string from Antigravity CLI (`tool_input.CommandLine`, `tool_input.command`, or `toolCall.args.CommandLine`) as well as Claude Code (`tool_input.command`) payloads.
 
-- After a successful `git push`, it runs `git-marshal sync` and reminds the session once per PR to arm a single combined background `run_command` watcher (`git-marshal watch --quiet-initial --exit-on-event --pr <owner/repo#num> [...]`).
-- After `git-marshal sync` (or a `<cli> pr sync` wrapper), it reminds the session once per PR to arm that watcher, extracting opened or synced PR URLs from tool output or falling back to `gh pr list`.
+- After a successful `git push`, it runs `git-marshal sync` (preserving `--no-footer` when the live PR body uses a no-footer `pr-body` marker) and reminds the session once per PR to arm a single combined background `run_command` watcher (`git-marshal watch --quiet-initial --exit-on-event --pr <owner/repo#num> [...]`).
+- After `git-marshal sync` (or a `<cli> pr sync` wrapper), it reminds the session once per PR to arm that watcher, extracting opened or synced PR URLs from tool output or falling back to `gh pr list` via `git-marshal auth exec` when `GH_TOKEN`/`GITHUB_TOKEN` is unset.
 - After `nix-flake-bump-cascade run` (or a `<cli> bump run` wrapper) when PR URLs appear in the output, it reminds the session once per opened PR to arm a single combined background watcher for the whole set.
-- After `git commit --amend`, it runs `git-marshal check` and reports drift as a `systemMessage`.
+- After `git commit --amend`, it runs `git-marshal check` (preserving `--no-footer` when the live PR body uses a no-footer `pr-body` marker) and reports drift as a `systemMessage`.
 
 Per-session reminder state is stored under `${CLAUDE_PLUGIN_DATA}`, `${PLUGIN_DATA}`, or `$TMPDIR/git-skills-hooks`, keyed by `session_id` or `conversationId`.
 

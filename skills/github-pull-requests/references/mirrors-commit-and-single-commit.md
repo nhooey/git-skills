@@ -10,6 +10,7 @@ Several commits are allowed only when each builds and passes on its own and the 
 | `refactor-split` | a refactor from the behaviour change it enables |
 | `vendored-import` | a vendored or generated import from edits to it |
 | `run-snapshot` | several finished runs, one commit each |
+| `subtree-import` | a subtree or unrelated-history merge import (pass `--allow-merge-commits`) |
 
 Never include `fixup!` / `squash!` commits, commits already on the base branch, or a commit cherry-picked onto every branch of a stack (land it once and stack on it).
 
@@ -19,7 +20,7 @@ Never include `fixup!` / `squash!` commits, commits already on the base branch, 
 2. Otherwise: `git reset --soft $(git merge-base origin/<base> HEAD)` and commit anew with a single-delta message.
 3. Force-push with `--force-with-lease` and re-sync the PR body.
 
-Preferences keys (defaults: `Multiple commits: refuse`, `Allowed reasons: refactor-split, vendored-import, run-snapshot`, `Squash: ask`).
+Preferences keys (defaults: `Multiple commits: refuse`, `Allowed reasons: refactor-split, vendored-import, run-snapshot, subtree-import`, `Squash: ask`).
 `git-marshal check` exits 4 on disallowed multi-commit PRs when set to `refuse`.
 
 ## PR mirrors its commit
@@ -37,8 +38,10 @@ Run `git-marshal` directly from `PATH` (pass `-C <dir>` before the subcommand to
 
 ```bash
 git-marshal [-C <dir>] <render|sync|check> [--base <branch>] [--head <branch>] [--pr <N>] [--repo <owner/repo>] \
-  [--range <a>..<b>] [--lead <sha>] [--trailers drop|keep] [--footer <text> | --no-footer] [--verbatim] [--quiet]
+  [--range <a>..<b>] [--lead <sha>] [--trailers drop|keep] [--footer <text> | --no-footer] [--allow-merge-commits] [--verbatim] [--quiet]
 # `sync` also accepts: [--draft] [--dropped-text-saved <file>] [--force]
+# Wrap remaining `gh` calls when GH_TOKEN/GITHUB_TOKEN is unset:
+git-marshal auth exec --reason "<why>" -- gh <args...>
 ```
 
 - **Exit codes:** `0` synced/in-sync, `1` drift, `2` usage/refused range, `3` hand-edited body holds text missing from commits (sync refused), `4` disallowed multi-commit PR.
