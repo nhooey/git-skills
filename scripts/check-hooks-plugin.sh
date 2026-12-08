@@ -66,18 +66,31 @@ while IFS= read -r command; do
   bash -n "$plugin/$script" || fail "$script doesn't parse"
 done < <(jq -r '.hooks[][].hooks[].command' "$hooks")
 
-# A Bash hook must stay silent and exit at once for a command it doesn't
-# act on: every session runs it on every Bash call.
-payload='{"tool_name":"Bash","tool_input":{"command":"ls -la"},"cwd":"/"}'
+# A shell tool hook must stay silent and exit at once for a command it doesn't
+# act on: every session runs it on every Bash or run_command call.
+bash_payload='{"tool_name":"Bash","tool_input":{"command":"ls -la"},"cwd":"/"}'
+run_command_payload='{"tool_name":"run_command","tool_input":{"CommandLine":"ls -la"},"cwd":"/"}'
 while IFS= read -r script; do
-  out=$(CLAUDE_PLUGIN_ROOT=$plugin bash "$plugin/$script" <<<"$payload") ||
+  out=$(CLAUDE_PLUGIN_ROOT=$plugin bash "$plugin/$script" <<<"$bash_payload") ||
     fail "$script exited non-zero for an unrelated Bash command"
   [ -z "$out" ] || fail "$script printed output for an unrelated Bash command: $out"
 done < <(
   jq -r '
     .hooks | to_entries[]
     | select(.key == "PreToolUse" or .key == "PostToolUse")
-    | .value[] | select(.matcher == "Bash") | .hooks[].command
+    | .value[] | select((.matcher // "") | test("(^|\\|)Bash(\\||$)")) | .hooks[].command
+  ' "$hooks" |
+    sed -e 's|^bash "${CLAUDE_PLUGIN_ROOT}/||' -e 's|"$||'
+)
+while IFS= read -r script; do
+  out=$(CLAUDE_PLUGIN_ROOT=$plugin bash "$plugin/$script" <<<"$run_command_payload") ||
+    fail "$script exited non-zero for an unrelated run_command call"
+  [ -z "$out" ] || fail "$script printed output for an unrelated run_command call: $out"
+done < <(
+  jq -r '
+    .hooks | to_entries[]
+    | select(.key == "PreToolUse" or .key == "PostToolUse")
+    | .value[] | select((.matcher // "") | test("(^|\\|)run_command(\\||$)")) | .hooks[].command
   ' "$hooks" |
     sed -e 's|^bash "${CLAUDE_PLUGIN_ROOT}/||' -e 's|"$||'
 )
