@@ -39,6 +39,16 @@ run_hook() {
   )
 }
 
+run_antigravity_hook() {
+  local cmd=$1
+  local session=${2:-ag-sess-1}
+  local stdout=${3:-}
+  run env PATH="$bin:$PATH" sh "$hook" < <(
+    jq -n --arg c "$cmd" --arg cwd "$repo" --arg sid "$session" --arg out "$stdout" \
+      '{tool_name:"run_command", tool_input:{CommandLine:$c}, tool_response:{exit_code:0, stdout:$out}, cwd:$cwd, session_id:$sid}'
+  )
+}
+
 @test "stays silent for unrelated Bash commands" {
   run_hook "ls -la"
   [ "$status" -eq 0 ]
@@ -88,4 +98,79 @@ EOF
   [ "$status" -eq 0 ]
   [[ "$(jq -r .systemMessage <<<"$output")" == *"no longer matches its commits"* ]]
   [[ "$(jq -r .systemMessage <<<"$output")" == *"title differs"* ]]
+}
+
+@test "stays silent for unrelated Antigravity run_command payloads" {
+  run_antigravity_hook "ls -la"
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+}
+
+@test "Antigravity run_command git push syncs and emits combined watch reminder once" {
+  cat >"$bin/git-marshal" <<'EOF'
+#!/bin/sh
+echo "synced https://github.com/octo/widgets/pull/7"
+EOF
+  chmod u+x "$bin/git-marshal"
+
+  run_antigravity_hook "git push -u origin feature" "ag-push"
+  [ "$status" -eq 0 ]
+  [[ "$(jq -r .systemMessage <<<"$output")" == *"Re-synced PR #7 (octo/widgets)"* ]]
+  [[ "$(jq -r .hookSpecificOutput.additionalContext <<<"$output")" == *"git-marshal watch --quiet-initial --exit-on-event --pr octo/widgets#7"* ]]
+
+  run_antigravity_hook "git push --force-with-lease" "ag-push"
+  [ "$status" -eq 0 ]
+  [ "$(jq -r '.hookSpecificOutput.additionalContext // ""' <<<"$output")" = "" ]
+}
+
+@test "Antigravity run_command git-marshal sync and pr sync wrapper remind without re-syncing" {
+  cat >"$bin/git-marshal" <<'EOF'
+#!/bin/sh
+echo "should not re-run git-marshal" >&2
+exit 99
+EOF
+  chmod u+x "$bin/git-marshal"
+
+  run_antigravity_hook "git-marshal sync --range origin/main..HEAD" "ag-sync-stdout" \
+    "created https://github.com/octo/widgets/pull/42"
+  [ "$status" -eq 0 ]
+  [ "$(jq -r '.systemMessage // ""' <<<"$output")" = "" ]
+  [[ "$(jq -r .hookSpecificOutput.additionalContext <<<"$output")" == *"git-marshal watch --quiet-initial --exit-on-event --pr octo/widgets#42"* ]]
+
+  run_antigravity_hook "repo-cli pr sync --range origin/main..HEAD" "ag-sync-wrapper" ""
+  [ "$status" -eq 0 ]
+  [ "$(jq -r '.systemMessage // ""' <<<"$output")" = "" ]
+  [[ "$(jq -r .hookSpecificOutput.additionalContext <<<"$output")" == *"git-marshal watch --quiet-initial --exit-on-event --pr octo/widgets#7"* ]]
+}
+
+@test "Antigravity toolCall.args.CommandLine payload falls back to gh pr list" {
+  run env PATH="$bin:$PATH" sh "$hook" < <(
+    jq -n --arg c "git-marshal sync --range origin/main..HEAD" --arg cwd "$repo" \
+      '{toolCall:{name:"run_command", args:{CommandLine:$c}}, cwd:$cwd, conversationId:"ag-native-1"}'
+  )
+  [ "$status" -eq 0 ]
+  [[ "$(jq -r .hookSpecificOutput.additionalContext <<<"$output")" == *"git-marshal watch --quiet-initial --exit-on-event --pr octo/widgets#7"* ]]
+}
+
+@test "bump run emits combined watcher reminder for opened PRs and stays silent when none open" {
+  run_antigravity_hook "nix-flake-bump-cascade run --plan plan.json" "ag-bump-none" \
+    "no pull requests opened"
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+
+  run_antigravity_hook "repo-cli bump run --plan plan.json" "ag-bump-many" \
+    "opened https://github.com/octo/alpha/pull/12
+opened https://github.com/octo/beta/pull/34
+duplicate https://github.com/octo/alpha/pull/12"
+  [ "$status" -eq 0 ]
+  [ "$(jq -r '.systemMessage // ""' <<<"$output")" = "" ]
+  [[ "$(jq -r .hookSpecificOutput.additionalContext <<<"$output")" == *"git-marshal watch --quiet-initial --exit-on-event --pr octo/alpha#12 --pr octo/beta#34"* ]]
+
+  # A follow-up run in the same session only reminds for newly opened PRs.
+  run_antigravity_hook "nix-flake-bump-cascade run --plan plan.json" "ag-bump-many" \
+    "opened https://github.com/octo/alpha/pull/12
+opened https://github.com/octo/gamma/pull/56"
+  [ "$status" -eq 0 ]
+  [[ "$(jq -r .hookSpecificOutput.additionalContext <<<"$output")" == *"git-marshal watch --quiet-initial --exit-on-event --pr octo/gamma#56"* ]]
+  [[ "$(jq -r .hookSpecificOutput.additionalContext <<<"$output")" != *"octo/alpha#12"* ]]
 }
