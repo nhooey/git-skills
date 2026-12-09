@@ -15,6 +15,9 @@
   - Older unpushed commit: `git commit --fixup=<sha>`, then `git rebase --autosquash <base>` (Git ≥ 2.44) or `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash <base>` (older Git).
 - Keep genuinely separate concerns as separate commits.
 - Once commits are pushed, follow [push-force-safely.md](push-force-safely.md) and re-sync any open PR.
+- **Rewriting and updating pushed branches:** rewrite history only in the worktree that has the branch checked out, and push at once with `--force-with-lease` so the local branch and the pull request's head never diverge.
+  After the first push, merge the default branch into the branch (from its own worktree) rather than rebasing onto it.
+  When restacking dependent branches, restack each branch in its own worktree.
 - When batch-rebasing multiple open pull requests after a default-branch merge, follow `github-pull-requests` (`references/stacked-pull-requests.md`) to avoid spawning concurrent full builds.
 
 ## Bundled advisory scripts

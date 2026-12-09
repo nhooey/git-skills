@@ -24,8 +24,10 @@ gh stack submit --auto --open   # --auto avoids interactive editor in agent sess
 
 - Re-sync each PR's title and body afterward with `git-marshal sync --base <branch below>`.
 - **Adopt an existing hand-built stack:** `gh stack init --base main <bottom> <top>` then `gh stack sync`; or without local tracking, `gh stack link <bottom> … <top>`.
-- **Merge:** use `gh stack merge <num> --merge --yes` (never `gh pr merge`, which fails on stacked PRs).
-  Beware: a bare number matches a stack number before a PR number; when ambiguous, check out the stack and run `gh stack merge --merge --yes`.
+- **Merge:** when the repository provides a stack-merge wrapper (such as `<cli> merge-stack` for a stack or `<cli> merge` for a single pull request), use it so the stack's branches are tested together and merged bottom first.
+  Otherwise use `gh stack merge <num> --merge --yes` (never `gh pr merge`, which fails on stacked PRs); beware that a bare number matches a stack number before a PR number, so when ambiguous check out the stack and run `gh stack merge --merge --yes`.
+- **Rewriting and restacking in worktrees:** rewrite history only in the worktree that has the branch checked out, and push at once with `--force-with-lease` so the local branch and the pull request's head never diverge.
+  After the first push, merge the default branch in rather than rebasing onto it, and restack each branch in its own worktree.
 - **Sync after merge:** `gh stack sync --prune`; inspect stdout ("Stack synced" / "Branches synced") because non-interactive `sync` exits 0 even when stopped by divergence.
 - **Conflicts:** `gh stack rebase`, resolve, `git add <files>`, `gh stack rebase --continue` (or `--abort`).
   Keep other worktrees owning stack branches clean and idle during `rebase`/`sync`.

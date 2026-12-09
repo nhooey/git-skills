@@ -11,6 +11,13 @@ gh api "repos/<owner>/<repo>" --jq '.delete_branch_on_merge'   # → true
 
 Use `-F` (typed boolean), not `-f` (string).
 
+How it fits the local branch lifecycle:
+
+- GitHub deletes the merged head branch and retargets pull requests stacked on it.
+- `remote.origin.prune` (configured by the dev shell) drops the remote-tracking branch on fetch.
+- `git-worktree-manager sweep` deletes the local branch once landed.
+- A pull request closed without merging keeps its branch on GitHub, and `git-worktree-manager sweep` reports it as "upstream gone" only after someone deletes the branch on GitHub.
+
 ## Merge commits only (team stance)
 
 Disable squash and rebase merges so every PR lands as an explicit merge commit (`git revert -m 1 <merge-sha>` reverts cleanly and branch commits survive for `git log --first-parent` and `git blame`):

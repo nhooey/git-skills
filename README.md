@@ -4,7 +4,7 @@ A collection of opinionated [Agent Skills](https://www.anthropic.com/engineering
 
 Three router skills group local git rules, GitHub pull request workflows, and GitHub repository policies, each with topic files under `references/`, harness-specific mechanics under `harness/`, and optional smaller-model examples under `model-tiers/`:
 
-- [`git-hygiene-and-workflows`](skills/git-hygiene-and-workflows) — local git hygiene and interactive workflows: avoiding sweeping operations, branch naming, commit message format and Conventional Commits, `.gitignore` anchoring, SSH remotes, timeless tracked files, safe force-pushing, inspecting staged diffs, curating unpushed history, push-mode selection, and branch/worktree tidying.
+- [`git-hygiene-and-workflows`](skills/git-hygiene-and-workflows) — local git hygiene and interactive workflows: avoiding sweeping operations, branch naming, commit message format and Conventional Commits, `.gitignore` anchoring, SSH remotes, timeless tracked files, safe force-pushing, inspecting staged diffs, curating unpushed history, push-mode selection, worktree lifecycle, and retiring landed branches.
 - [`github-pull-requests`](skills/github-pull-requests) — GitHub PR discipline and lifecycle: single-commit and commit-mirrored PRs via `git-marshal`, `gh` CLI gotchas and optimistic-concurrency body edits, public-text privacy and canonical issue/PR/commit references, stacked PRs (`gh stack`, Graphite, forks), status lines and tables, background PR watching, per-user repository activity, change-set prompts, and browser draft previews.
 - [`github-repo-policies`](skills/github-repo-policies) — one-time GitHub repository setup and audit: Rulesets API default-branch protection, auto-delete merged branches, `.github/CODEOWNERS` with code-owner review, merge commits only, and local-only `nix flake check` (no hosted CI).
 
@@ -138,7 +138,7 @@ Do not also wire its hooks into `settings.json`: they would run twice.
 
 | Name | Tags | Topics |
 | --- | --- | --- |
-| [git-hygiene-and-workflows](skills/git-hygiene-and-workflows) | workflow, safety, style | Avoiding sweeping operations, branch naming, commit message format, Conventional Commits, `.gitignore`, SSH remotes, no history in tracked files, safe force-pushing (`pre-push` hook), inspecting staged diffs, curating unpushed commits, push workflow mode, and branch/worktree tidying (`git-worktree-manager`). |
+| [git-hygiene-and-workflows](skills/git-hygiene-and-workflows) | workflow, safety, style | Avoiding sweeping operations, branch naming, commit message format, Conventional Commits, `.gitignore`, SSH remotes, no history in tracked files, safe force-pushing (`pre-push` hook), inspecting staged diffs, curating unpushed commits, push workflow mode, worktree lifecycle, and retiring landed branches (`git-worktree-manager`). |
 | [github-pull-requests](skills/github-pull-requests) | workflow, style, team-stance | Single-commit and commit-mirrored PRs (`git-marshal`), `gh` CLI gotchas and safe body edits, public-text privacy scans, canonical issue/PR/commit references, stacked PRs (`gh stack`, Graphite, forks), PR status lines and tables, background PR watcher, per-user repository activity, change-set prompts, and browser draft previews. |
 | [github-repo-policies](skills/github-repo-policies) | setup, safety, team-stance | Rulesets API default-branch protection, auto-delete merged branches, `.github/CODEOWNERS` with code-owner review, merge commits only, and local-only `nix flake check` (no hosted CI). |
 
