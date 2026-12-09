@@ -18,8 +18,9 @@ Name the paths and refs you inspected and own, and prefer refusing variants over
 | `git push --force` | unfetched remote commits | `git push --force-with-lease --force-if-includes` |
 | `git push --all`, `--mirror`, `--tags` | every local branch or tag | `git push origin <branch>`, `git push origin <tag>` |
 | `git checkout <branch>`, `git switch` in a shared checkout | the branch under other sessions | `git worktree add .worktrees/<name> -b <branch>` |
-| `git worktree remove --force`, `git worktree prune` | other sessions' worktrees | `git worktree remove <path>` for worktrees you created |
-| `git gc --prune=now`, `git reflog expire --expire=now` | reflog and dangling commits | leave gc to git defaults |
+| `git worktree remove --force`, `git worktree unlock` | uncommitted work or another worker's lock | `git-worktree-manager finish` / `git-worktree-manager release` |
+| `git update-ref -d`, `git update-ref --stdin` | refs with no archive or landed check | `git-worktree-manager finish --abandon --reason <text>` |
+| `git gc --prune=now`, `git reflog expire`, `git prune` | reflog and unreachable commits the rescue pass archives | leave gc to git defaults or ask first |
 | `git commit --no-verify`, `git push --no-verify` | all hooks | fix what the hook reports |
 | `git config --global ...`, `--system` | every repo on the machine | `git config --local ...`, or ask first |
 
@@ -32,7 +33,7 @@ A general instruction to "clean up" or "start fresh" is not a request for a swee
 
 This repo ships two CC Safety Net rulebooks:
 
-- `.cc-safety-net/rules/git-avoid-sweeping-operations/rulebook.json` (format 1): blocks subcommand-plus-flag sweeps (`git add -A`, `--no-verify`, combined short options, and `git -C <dir>` forms).
-- `.cc-safety-net/rules/git-avoid-sweeping-operations-with-exclusions/rulebook.json` (format 2): blocks bare `git stash` and `git config --global` writes (does not see past `git -C <dir>`).
+- `.cc-safety-net/rules/git-avoid-sweeping-operations/rulebook.json` (format 1): blocks subcommand-plus-flag sweeps and worktree-lifecycle bypasses (`git add -A`, `--no-verify`, `git worktree unlock`, `git update-ref -d`/`--stdin`, `git gc --prune=now`, `git reflog expire`, combined short options, and `git -C <dir>` forms).
+- `.cc-safety-net/rules/git-avoid-sweeping-operations-with-exclusions/rulebook.json` (format 2): blocks bare `git stash`, `git config --global` writes, `git prune`, and `git-worktree-manager` / `worktrees release --worktree` (does not see past `git -C <dir>`).
 
 When a block reason is tagged `[git-avoid-sweeping-operations/<rule>]` or `[git-avoid-sweeping-operations-with-exclusions/<rule>]`, use the named alternative instead of working around it.

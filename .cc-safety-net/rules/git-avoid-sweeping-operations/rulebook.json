@@ -1,8 +1,8 @@
 {
   "rulebook_version": 1,
   "name": "git-avoid-sweeping-operations",
-  "version": "2.0.0",
-  "description": "Blocks git commands that act on everything they can reach instead of named paths and refs, when a subcommand plus one forbidden argument says so. Complements CC Safety Net's built-in git rules (reset --hard, clean -f, branch -D, push --force, stash drop/clear, checkout/restore of the worktree). The why and the alternatives live in the git-hygiene-avoid-sweeping-operations skill. Version 1 expands combined short options (`git commit -anm x`) and skips global options (`git -C <dir> add -A`), so both are caught. The bare `git stash` and `git config --global` rules need exclude_args, which version 1 lacks, so they live in the git-avoid-sweeping-operations-with-exclusions rulebook. Gaps: a listed argument matches anywhere after the subcommand, so a path or message that equals one is blocked too (`git worktree add prune`, `git commit -m -n`); bare `git reset` and `git checkout <branch>` in a shared checkout aren't expressible as argument matches.",
+  "version": "2.1.0",
+  "description": "Blocks git commands that act on everything they can reach or bypass the worktree lifecycle, when a subcommand plus one forbidden argument says so. Complements CC Safety Net's built-in git rules (reset --hard, clean -f, branch -D / --delete --force, worktree remove --force / -f, push --force, push --delete / :<branch>, stash drop/clear, checkout/restore of the worktree), which run before custom rules. The why and the alternatives live in the git-hygiene-and-workflows skill. Version 1 expands combined short options (`git commit -anm x`) and skips global options (`git -C <dir> add -A`), so both are caught. Rules that need command_path or exclude_args (`git stash`, `git config --global`, `git prune`, and `git-worktree-manager`/`worktrees release --worktree`) live in git-avoid-sweeping-operations-with-exclusions. Gaps: a listed argument matches anywhere after the subcommand, so a path or message that equals one is blocked too (`git commit -m -n`); bare `git reset` and `git checkout <branch>` in a shared checkout aren't expressible as argument matches.",
   "author": "nhooey/git-skills",
   "allowed_commands": ["git"],
   "rules": [
@@ -55,11 +55,19 @@
       "intent": "stop_and_explain"
     },
     {
-      "name": "worktree-prune",
+      "name": "worktree-unlock",
       "command": "git",
       "subcommand": "worktree",
-      "block_args": ["prune"],
-      "reason": "Prunes other sessions' worktree records. Run `git worktree remove <path>` for worktrees you created.",
+      "block_args": ["unlock"],
+      "reason": "An agent releases only its own worktree through the lock check. Run `git-worktree-manager release` instead.",
+      "intent": "use_alternative"
+    },
+    {
+      "name": "update-ref-delete",
+      "command": "git",
+      "subcommand": "update-ref",
+      "block_args": ["-d", "--stdin"],
+      "reason": "Deletes or mutates refs with no archive and no landed check. Run `git-worktree-manager finish --abandon --reason <text>` instead.",
       "intent": "use_alternative"
     },
     {
@@ -67,16 +75,16 @@
       "command": "git",
       "subcommand": "gc",
       "block_args": ["--prune=now", "--prune=all"],
-      "reason": "Deletes unreachable commits, the recovery net for every other mistake. Leave gc to git's defaults.",
-      "intent": "hard_stop"
+      "reason": "Deletes unreachable commits that the rescue pass would archive. Leave gc to git's defaults or ask the user first.",
+      "intent": "manual_only"
     },
     {
       "name": "reflog-expire",
       "command": "git",
       "subcommand": "reflog",
       "block_args": ["expire"],
-      "reason": "Expires the reflog, the recovery net for every other mistake. Leave it to git's defaults.",
-      "intent": "hard_stop"
+      "reason": "Expires the reflog and unreachable commits that the rescue pass would archive. Leave it to git's defaults or ask the user first.",
+      "intent": "manual_only"
     }
   ],
   "tests": [
@@ -117,10 +125,18 @@
     { "command": "git -C repo commit -n -m wip", "expect": "blocked", "rule": "commit-no-verify" },
     { "command": "git push --no-verify", "expect": "blocked", "rule": "push-no-verify" },
     { "command": "git -C repo push --no-verify origin my-branch", "expect": "blocked", "rule": "push-no-verify" },
-    { "command": "git worktree prune", "expect": "blocked", "rule": "worktree-prune" },
-    { "command": "git -C repo worktree prune -n", "expect": "blocked", "rule": "worktree-prune" },
+    { "command": "git worktree unlock ../my-worktree", "expect": "blocked", "rule": "worktree-unlock" },
+    { "command": "git -C repo worktree unlock ../my-worktree", "expect": "blocked", "rule": "worktree-unlock" },
+    { "command": "git worktree add ../my-worktree -b my-branch", "expect": "allowed" },
+    { "command": "git worktree lock ../my-worktree", "expect": "allowed" },
     { "command": "git worktree list", "expect": "allowed" },
+    { "command": "git worktree prune", "expect": "allowed" },
     { "command": "git worktree remove ../my-worktree", "expect": "allowed" },
+    { "command": "git branch -d my-branch", "expect": "allowed" },
+    { "command": "git update-ref -d refs/heads/my-branch", "expect": "blocked", "rule": "update-ref-delete" },
+    { "command": "git update-ref --stdin", "expect": "blocked", "rule": "update-ref-delete" },
+    { "command": "git -C repo update-ref -d refs/heads/my-branch", "expect": "blocked", "rule": "update-ref-delete" },
+    { "command": "git update-ref refs/heads/my-branch HEAD", "expect": "allowed" },
     { "command": "git gc --prune=now", "expect": "blocked", "rule": "gc-prune-now" },
     { "command": "git -C repo gc --prune=all", "expect": "blocked", "rule": "gc-prune-now" },
     { "command": "git gc", "expect": "allowed" },
