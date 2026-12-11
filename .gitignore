@@ -12,3 +12,6 @@
 /.agents/skills/*
 !/.agents/skills/*.preferences.md
 /.claude/skills/
+
+/.direnv/
+/.envrc.local
