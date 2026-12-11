@@ -5,13 +5,21 @@ Run `git-worktree-manager rules` for the rule definitions and `git-worktree-mana
 
 ## Pre-flight before starting work
 
-Run this pre-flight before creating a branch, starting a repo-wide rewrite, or amending an existing pull request:
+Run this pre-flight before creating a branch, starting a repo-wide rewrite, or amending an existing pull request in a shared repository:
 
-1. **Check active peers:** list active `agentelegraph` sessions (`list_sessions`) for the same workspace so two sessions never amend the same branch or run conflicting repo-wide edits concurrently.
-   Claim or hand off active worktrees over `agentelegraph`, announcing the worktree path, branch, and check state.
-2. **Inspect worktrees and branches:** run `git-worktree-manager status` to see existing worktrees, locks, and stale branches before picking a branch name.
+1. **Inspect active worktrees and branches:** run `git worktree list` or `git-worktree-manager status` to see existing worktrees, locks, and stale branches before picking a branch name or amending an existing pull request.
+2. **Check active peer sessions:** if a peer broker is in use for the workspace, list active peer sessions so two sessions never amend the same branch or run conflicting repo-wide edits concurrently.
 3. **Verify the main checkout:** confirm the main checkout is on the default branch fast-forwarded to `origin/<default>`, never parked on a merged feature branch.
 4. **Check cross-repo plan ownership:** before drafting a plan that spans multiple repositories, read the portfolio plan index (`agents/plans/readme.md` in the portfolio repo, when present) to confirm whether the plan belongs in the central `agents/plans/` tree or in a single repository's `plans/`.
+
+## Handing off or pausing a worktree
+
+When handing off or pausing work on a branch or worktree over any channel — peer message, subagent return, or chat — report:
+
+- **Worktree path:** the active worktree directory.
+- **Branch name:** the checked-out branch.
+- **Check state:** which build, lint, or test checks ran and whether they passed.
+- **Unpushed local amends:** push any local amend with `git push --force-with-lease --force-if-includes` before handing off, or state the unpushed amend explicitly so the receiving session never hits divergent local and remote heads.
 
 ## Lifecycle commands
 
@@ -30,7 +38,6 @@ Every command that changes state acts by default; pass `--dry-run` to preview wi
 | Clean build output | `git-worktree-manager clean <worktree>` | Drops build output of a kept worktree (preview with `--dry-run`). |
 | Check rules and verdicts | `git-worktree-manager rules` / `git-worktree-manager status [worktree-or-branch]...` | Authoritative removal rules and per-item verdicts. |
 
-- **Unpushed amends before handoff or pause:** push any local amend with `--force-with-lease` before handing off a worktree, or state the unpushed amend explicitly in the handoff so the next session never sees divergent local and remote heads.
 - **Previews are read-only:** never build a preview in a worktree with a staged index, and never edit a preview worktree; every fix goes to the pull request it belongs to.
 - **Always discover worktrees via `git worktree list` or `git-worktree-manager status`:** worktrees may live in `<checkout>.worktrees/`, `.claude/worktrees/`, or a scratch directory.
 
