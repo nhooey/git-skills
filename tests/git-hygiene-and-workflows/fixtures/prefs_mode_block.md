@@ -1,0 +1,1 @@
+- **Inspect staged diff:** `block`

@@ -20,7 +20,7 @@
   When restacking dependent branches, restack each branch in its own worktree.
 - When batch-rebasing multiple open pull requests after a default-branch merge, follow `github-pull-requests` (`references/stacked-pull-requests.md`) to avoid spawning concurrent full builds.
 
-## Bundled advisory scripts
+## Bundled hooks
 
-- `scripts/inspect-staged-diff.sh`: scans staged added lines (or `git diff HEAD` for `-a`) for credentials, private keys, `.env` files, and debug logging; emits a non-blocking JSON `systemMessage`.
-- `scripts/detect-noise-commits.sh`: scans `@{push}..HEAD` (or `@{upstream}..HEAD`) on `git push` for noise subjects (`fixup!`, `squash!`, `amend!`, "fix typo", "oops", "wip"); emits a non-blocking JSON `systemMessage`.
+- `scripts/inspect-staged-diff.sh` (with `scripts/inspect_staged_diff.py`, wired in `git-skills-hooks` on `PreToolUse` `Bash|run_command`): scans staged added lines (or `git diff HEAD` for `-a`) for leftover debug logging; defaults to `remind` mode (`off|remind|block`, with `deny` as a legacy alias).
+- Generated `pre-commit`, `commit-msg`, and `pre-push` hooks (`git-push-force-safely-hooks`): run `gitleaks git --staged` on `pre-commit` (blocking staged secrets), `git-marshal commit-msg` on `commit-msg`, and default-branch + `git-marshal pre-push` noise-commit checks on `pre-push` before forwarding to repository hooks.
