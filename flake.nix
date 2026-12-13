@@ -172,7 +172,10 @@
         let
           # The tests' Python, with the libraries the tests import. The
           # skills' own scripts import only the standard library.
-          testPython = pkgs.python3.withPackages (ps: [ ps.pytest ]);
+          testPython = pkgs.python3.withPackages (ps: [
+            ps.pytest
+            ps.pytest-xdist
+          ]);
 
           # The languages of the tests in tests/, each run by its own tool.
           testLanguages = [
@@ -198,6 +201,7 @@
                 pkgs.git
                 pkgs.gitleaks
                 pkgs.jq
+                pkgs.parallel
                 pkgs.yq-go
               ];
             # The script's two values from Nix: the lint program, and the
@@ -275,6 +279,7 @@
               testPython
               pkgs.bats
               pkgs.gitleaks
+              pkgs.parallel
               pkgs.yq-go
             ];
 
@@ -308,6 +313,7 @@
                         pkgs.git
                         pkgs.gitleaks
                         pkgs.jq
+                        pkgs.parallel
                       ];
                   }
                   ''

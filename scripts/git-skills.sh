@@ -57,8 +57,8 @@ for language in "${languages[@]}"; do
   mapfile -t found < <(find "${dirs[@]}" -name "$pattern" | sort)
   [ "${#found[@]}" -gt 0 ] || continue
   case $language in
-  python) run pytest "${found[@]}" ;;
-  bats) run bats "${found[@]}" ;;
+  python) run pytest -q -n "${NIX_BUILD_CORES:-auto}" --durations=10 -p no:cacheprovider "${found[@]}" ;;
+  bats) run bats --timing --jobs "${NIX_BUILD_CORES:-4}" "${found[@]}" ;;
   clojure) for project in "${found[@]}"; do run bb_test "${project%/bb.edn}"; done ;;
   esac
 done
