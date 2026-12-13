@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Standalone git-marshal stub for forwarding-hook tests."""
+
+from __future__ import annotations
+
+import os
+import pathlib
+import sys
+
+
+def append_log(entry: str) -> None:
+    log_path = os.environ.get("STUB_LOG")
+    if log_path:
+        with pathlib.Path(log_path).open("a", encoding="utf-8") as handle:
+            handle.write(entry + "\n")
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    if not args:
+        return 2
+    subcommand = args[0]
+    if subcommand in {"commit-msg", "pre-push"} and "--help" in args[1:]:
+        return 0
+    if subcommand == "commit-msg" and len(args) >= 2:
+        msg_text = pathlib.Path(args[1]).read_text(encoding="utf-8").strip()
+        append_log(f"git-marshal commit-msg: {msg_text}")
+        if msg_text.startswith("REJECT"):
+            sys.stderr.write("git-marshal commit-msg: rejected test message\n")
+            return 1
+        return 0
+    if subcommand == "pre-push":
+        stdin_text = sys.stdin.read().strip()
+        append_log(f"git-marshal pre-push: {' '.join(args[1:])} | {stdin_text}")
+        if os.environ.get("STUB_REJECT_PRE_PUSH") == "1":
+            sys.stderr.write("git-marshal pre-push: rejected noise commit\n")
+            return 1
+        return 0
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

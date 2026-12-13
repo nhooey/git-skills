@@ -1,5 +1,5 @@
 #!/bin/sh
-# PreToolUse hook for Bash: thin shim delegating to `git-marshal guard`.
+# PreToolUse hook for Bash and run_command: thin shim delegating to `git-marshal guard`.
 set -u
 
 payload=""
@@ -11,9 +11,9 @@ if [ -n "${line:-}" ]; then
   payload="${payload}${line}"
 fi
 
-# Fast-path exit on shell builtins alone for unrelated Bash calls.
+# Fast-path exit on shell builtins alone for unrelated shell tool calls.
 case "$payload" in
-*gh*" pr "* | *gh*" api "*) ;;
+*gh*" pr "* | *gh*" api "* | *git*" push"*) ;;
 *) exit 0 ;;
 esac
 

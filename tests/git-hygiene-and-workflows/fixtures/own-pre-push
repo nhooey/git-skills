@@ -1,0 +1,4 @@
+#!/bin/sh
+if [ -n "${STUB_LOG:-}" ]; then
+  printf 'own pre-push: %s\n' "$1" >>"$STUB_LOG"
+fi

@@ -35,5 +35,9 @@ EOF
 
 [ "$status" -eq 0 ] || exit 1
 
+if command -v git-marshal >/dev/null 2>&1 && git-marshal pre-push --help >/dev/null 2>&1; then
+  if [ -n "$input" ]; then printf '%s\n' "$input"; fi | git-marshal pre-push "$@" || exit $?
+fi
+
 if [ -n "$input" ]; then printf '%s\n' "$input"; fi |
   "$(dirname "$0")/forward-hook" pre-push "$@"
