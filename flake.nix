@@ -22,10 +22,12 @@
         agent-skills-nix.follows = "agent-skills-nix";
       };
     };
+    devshell = {
+      url = "github:numtide/devshell";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # `agent-skills-nix` is the builder library, not a skill — it turns skill
-    # directories into installable flakes and aggregates them, and also exports
-    # `flakeModules.devshellSkills` (which bundles numtide/devshell), so this
-    # flake needs no `devshell` input of its own.
+    # directories into installable flakes and aggregates them.
     agent-skills-nix = {
       url = "github:nhooey/agent-skills-nix";
       inputs = {
@@ -168,18 +170,9 @@
     flake-parts.lib.mkFlake { inherit inputs; } {
       systems = import inputs.systems;
       imports = [
-        # Bundles numtide/devshell + the whole dev-shell skills convention (the
-        # stock motd, the install-skills startup that reconciles the runtime
-        # skills-devshell/ sub-flake, the ci/dev/maintenance command trio, and
-        # the reap-skills/update-skills-devshell pair). Configured via the
-        # `agent-skills-nix.devshellSkills` options block below.
-        inputs.agent-skills-nix.flakeModules.devshellSkills
+        inputs.devshell.flakeModule
         inputs.treefmt-nix.flakeModule
       ];
-
-      # git-skills keeps the stock banner ("🚀 Entering git-skills dev shell"),
-      # so only `name` is set — the module generates the motd from it.
-      agent-skills-nix.devshellSkills.name = "git-skills";
 
       # Expose the declarative reconcile one-liner (system -> shell snippet at
       # --scope=project) so consumers like agent-skills-nixpkgs' dev shell can install
@@ -292,25 +285,43 @@
           apps = base.apps.${system};
 
           # The test tools and compiled Rust binaries, for running one suite by hand.
-          devshells.default.packages =
-            gitMarshalInputs pkgs
-            ++ gitWorktreeManagerInputs pkgs
-            ++ [
-              testPython
-              pkgs.bats
-              pkgs.gitleaks
-              pkgs.parallel
-              pkgs.yq-go
+          devshells.default = {
+            name = "git-skills";
+            motd = ''
+              {14}{bold}🚀 Entering git-skills dev shell{reset}
+              $(type -p menu &>/dev/null && menu)
+            '';
+            packages =
+              gitMarshalInputs pkgs
+              ++ gitWorktreeManagerInputs pkgs
+              ++ [
+                testPython
+                pkgs.bats
+                pkgs.gitleaks
+                pkgs.parallel
+                pkgs.yq-go
+              ];
+            commands = [
+              {
+                category = "ci";
+                name = "check";
+                help = "Run nix flake check";
+                command = "nix flake check";
+              }
+              {
+                category = "ci";
+                name = "git-skills";
+                help = "Test and lint the skills: git-skills test|lint [SKILL...]";
+                package = git-skills;
+              }
+              {
+                category = "dev";
+                name = "fmt";
+                help = "Format all files with treefmt";
+                command = "nix fmt";
+              }
             ];
-
-          devshells.default.commands = [
-            {
-              category = "ci";
-              name = "git-skills";
-              help = "Test and lint the skills: git-skills test|lint [SKILL...]";
-              package = git-skills;
-            }
-          ];
+          };
 
           # `tests-python` and `tests-bats` each run one language's tests in
           # tests/ with its own tool, through the same `git-skills test --language`
