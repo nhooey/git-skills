@@ -19,6 +19,9 @@ case "$payload" in
 *) exit 0 ;;
 esac
 
-script_dir=$(cd "$(dirname "$0")" && pwd)
+case "$0" in
+*/*) script_dir=$(cd "${0%/*}" && pwd) ;;
+*) script_dir=$(pwd) ;;
+esac
 command -v python3 >/dev/null 2>&1 || exit 0
 printf '%s' "$payload" | python3 -I -S "$script_dir/inspect_staged_diff.py"

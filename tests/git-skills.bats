@@ -42,6 +42,6 @@ setup() {
   printf '@test "fails" { false; }\n' >"$PRJ_ROOT/tests/some-skill/fails.bats"
   run "$BASH" "$script" test --language bats some-skill
   [ "$status" -eq 1 ]
-  [ "${lines[0]}" = "== bats tests/some-skill/fails.bats" ]
-  [ "${lines[${#lines[@]} - 1]}" = "git-skills: failed: bats tests/some-skill/fails.bats" ]
+  [ "${lines[0]}" = "== bats --timing --jobs ${NIX_BUILD_CORES:-4} tests/some-skill/fails.bats" ]
+  [ "${lines[${#lines[@]} - 1]}" = "git-skills: failed: bats --timing --jobs ${NIX_BUILD_CORES:-4} tests/some-skill/fails.bats" ]
 }
