@@ -16,8 +16,10 @@
       url = "github:nhooey/agent-plugins-nix";
       inputs = {
         nixpkgs.follows = "nixpkgs";
+        systems.follows = "systems";
         flake-parts.follows = "flake-parts";
         treefmt-nix.follows = "treefmt-nix";
+        agent-skills-nix.follows = "agent-skills-nix";
       };
     };
     # `agent-skills-nix` is the builder library, not a skill — it turns skill
@@ -26,7 +28,12 @@
     # flake needs no `devshell` input of its own.
     agent-skills-nix = {
       url = "github:nhooey/agent-skills-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        systems.follows = "systems";
+        flake-parts.follows = "flake-parts";
+        treefmt-nix.follows = "treefmt-nix";
+      };
     };
     document-skills = {
       url = "github:nhooey/document-skills";
@@ -38,13 +45,26 @@
         agent-skills-nix.follows = "agent-skills-nix";
       };
     };
+    # Crane/Rust flakes keep their own nixpkgs and crane pins (no nixpkgs.follows
+    # or crane.follows) so craneLib.buildDepsOnly derivations stay cache-aligned
+    # with upstream builds across independent nixpkgs bumps.
     git-marshal = {
       url = "github:nhooey/git-marshal";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        systems.follows = "systems";
+        flake-parts.follows = "flake-parts";
+        treefmt-nix.follows = "treefmt-nix";
+        agent-skills-nix.follows = "agent-skills-nix";
+      };
     };
     git-worktree-manager = {
       url = "github:nhooey/git-worktree-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        systems.follows = "systems";
+        flake-parts.follows = "flake-parts";
+        treefmt-nix.follows = "treefmt-nix";
+        agent-skills-nix.follows = "agent-skills-nix";
+      };
     };
   };
 
