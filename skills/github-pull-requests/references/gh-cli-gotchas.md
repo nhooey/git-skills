@@ -39,3 +39,14 @@ gh api --method PATCH "/repos/<owner>/<repo>/pulls/<num>" -f body="$(cat body.md
 
 `POST /repos/{owner}/{repo}/branches/{branch}/rename` closes every open PR whose head is `<branch>`.
 Check `gh pr list --state open --head <old> --json number,title` first; if an open PR exists, push the new branch name, open a replacement PR with `git-marshal sync`, comment `Superseded by #<new-num>`, close the old PR, and delete the old remote branch.
+
+## 6. `gh pr ready --undo` requires `Contents: write` on fine-grained PATs
+
+`gh pr ready --undo` calls the GraphQL `convertPullRequestToDraft` mutation, which returns `Resource not accessible by personal access token (convertPullRequestToDraft)` when run with an everyday fine-grained PAT that has `Contents: read-only`.
+Never grant `Contents: write` to the everyday token; instead run the command under the elevated merge scope (which prompts for approval via the configured secret provider, such as 1Password):
+
+```bash
+git-marshal auth exec --scope merge --reason "Convert <repo>#<num> to draft while revising" -- gh pr ready --undo <num> --repo <owner>/<repo>
+```
+
+If no elevated scope is configured or approval is unavailable, surface the error to the user to toggle draft in the UI rather than retrying with the everyday token.

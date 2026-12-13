@@ -16,7 +16,7 @@ PR lifecycle, commit-mirrored PR bodies, stacked PRs, status reporting, backgrou
   Wrap file paths, CLI flags, commands, environment variables, and code identifiers in backticks, and keep paragraphs unwrapped (one sentence per line, no mid-sentence 72-column hard wrapping).
   Always open and re-sync PRs with `git-marshal sync` on `PATH` (passing `-C <dir>` when targeting another checkout), never `gh pr create --fill`, `gh pr edit --body`, or manual `gh api` body writes.
 - **Safe body edits on shared issues/PRs:** `gh issue edit` and `gh pr edit` overwrite without conflict checking; use `git-marshal edit-body` (`scripts/safe-body-edit.sh`) to check and three-way merge before saving.
-- **`gh` CLI traps:** `gh pr view --json` has no `merged` or `reviewThreads` field (use `state`/`mergedAt` and REST `pulls/<n>/comments`); use REST `PATCH` with `-f` (not `-F`) if `gh pr edit` hits Projects (classic) errors; GitHub blocks self-approval; renaming a branch closes open PRs whose head it is.
+- **`gh` CLI traps:** `gh pr view --json` has no `merged` or `reviewThreads` field (use `state`/`mergedAt` and REST `pulls/<n>/comments`); use REST `PATCH` with `-f` (not `-F`) if `gh pr edit` hits Projects (classic) errors; GitHub blocks self-approval; renaming a branch closes open PRs whose head it is; `gh pr ready --undo` needs `Contents: write`, so elevate with `git-marshal auth exec --scope merge` instead of broadening the everyday read-only token.
 - **Public text names nothing private:** check visibility with `gh repo view` before naming another repo in public text, and scan diffs, commits, and PR bodies for private repo names and `/Users/` or `/home/` paths before pushing.
 - **Canonical labels:** name issues and PRs as `[#N "title"](url)` (or `owner/repo#N "title"` across repos), commits as `` [`sha` "subject"](url) ``, and branches only in parentheses after their PR; fetch titles rather than guessing.
 - **Stacked PRs:** a PR based on another non-default branch belongs in a linked GitHub stack (`gh stack submit` / `gh stack link` in repos you control; merge a stack with a stack-merge wrapper such as `<cli> merge-stack` / `<cli> merge`, or `gh stack merge` directly, never `gh pr merge`; fork-only stacks use draft PRs + `Depends on #N` + `git rebase --update-refs`).
@@ -24,6 +24,8 @@ PR lifecycle, commit-mirrored PR bodies, stacked PRs, status reporting, backgrou
 - **Status lines and tables:** report a single PR as `<status> <url> — **PR #<num>: <title>**` (🟡/🟢/🔴/🟣/⚪), and run `git-marshal status` (`scripts/pull-request-table.sh`) for sets of PRs.
   Only include a `References` list for PRs or issues mentioned by bare number or title without an inline status circle and link; omit it when every mentioned PR or issue is already linked inline with its status circle.
 - **Background PR watcher:** after pushing to a branch with an open PR, arm `git-marshal watch --pr <num>` (`scripts/pull-request-monitor.sh`) and re-arm on expiry with `--quiet-initial`; treat `COMMENT-SELF` as a chat instruction and never reply on GitHub under the user's identity.
+- **Convert to draft on revision:** when an open PR is queued for revision or rework before merge, convert it to draft (`gh pr ready --undo <num> --repo <owner>/<repo>`, elevating with `git-marshal auth exec --scope merge` if the everyday token lacks `Contents: write`) so it does not sit in the ready-to-merge review queue, and cancel its active background `git-marshal watch` listener.
+  Mark it ready (`gh pr ready <num> --repo <owner>/<repo>`) and re-arm `git-marshal watch` only after the revised commit is pushed, verified, and re-synced with `git-marshal sync`.
 - **Repo activity:** query a user's activity with `git-marshal activity` (`scripts/github-repo-activity.sh`), never the Events API.
 - **Interactive drafting and change-sets:** prompt with the multi-select change-set picker after edits (respecting saved push mode), and draft outward-facing GitHub comments/issues in the browser's Preview tab for the user to send.
 
@@ -34,10 +36,10 @@ Load the relevant reference when working on that topic:
 | Topic | Reference |
 | --- | --- |
 | Commit-mirrored PRs, `git-marshal render/sync/check`, single-commit policy | [references/mirrors-commit-and-single-commit.md](references/mirrors-commit-and-single-commit.md) |
-| `gh` CLI traps, `safe-body-edit.sh`, self-approval, branch rename recovery | [references/gh-cli-gotchas.md](references/gh-cli-gotchas.md) |
+| `gh` CLI traps, `safe-body-edit.sh`, self-approval, branch rename recovery, `gh pr ready --undo` permissions | [references/gh-cli-gotchas.md](references/gh-cli-gotchas.md) |
 | Public text privacy scan and canonical issue/PR/commit labels | [references/public-text-and-references.md](references/public-text-and-references.md) |
 | Stacked PRs (`gh stack`, Graphite `gt`, fork-only `Depends on`) | [references/stacked-pull-requests.md](references/stacked-pull-requests.md) |
-| PR status lines, `git-marshal status`, `git-marshal watch`, on-merge cleanup | [references/status-line-and-watcher.md](references/status-line-and-watcher.md) |
+| PR status lines, `git-marshal status`, `git-marshal watch`, draft on revision, on-merge cleanup | [references/status-line-and-watcher.md](references/status-line-and-watcher.md) |
 | Per-user repository activity via `git-marshal activity` | [references/repo-activity.md](references/repo-activity.md) |
 | Change-set prompt rules and browser draft Preview workflow | [references/changeset-prompt-and-browser-draft.md](references/changeset-prompt-and-browser-draft.md) |
 
