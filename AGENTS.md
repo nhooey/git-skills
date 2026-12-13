@@ -6,7 +6,8 @@ Each skill is a directory under `skills/` holding a `SKILL.md`, its own `flake.n
 
 ## Build and test
 
-`nix develop` enters the dev shell, installs agent-skills-nixpkgs' `skill-collections` combination (taken in `skills-devshell/flake.nix`, with no additions) into `.agents/skills/`, and prints `menu`, which lists every command below with a line of help.
+`nix develop` enters the dev shell and prints `menu`, which lists every command below with a line of help.
+Project AI skills are declared in `.agents/skills.yaml` (the `skill-collections` family from `agent-skills-nixpkgs`); sync them into `.agents/skills/` with `nix run github:nhooey/agent-skills-nix#reconcile`.
 
 - `check` runs `nix flake check`: every flake output, formatting, the skills' tests and `git-skills lint`.
   It must pass before a change is done.
