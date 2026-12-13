@@ -1,10 +1,10 @@
 #!/usr/bin/env bats
-# pull-request-write-guard.sh, the PreToolUse hook: which Bash commands
-# it denies, and that it stays silent for the rest.
+# git-guard.sh, the PreToolUse hook: which Bash and run_command commands
+# it delegates to `git-marshal guard`, and that it stays silent for the rest.
 
 setup() {
   export CLAUDE_CONFIG_DIR="$BATS_TEST_TMPDIR/none" CLAUDE_PROJECT_DIR="$BATS_TEST_TMPDIR/none"
-  hook="$BATS_TEST_DIRNAME/../../skills/github-pull-requests/scripts/pull-request-write-guard.sh"
+  hook="$BATS_TEST_DIRNAME/../../skills/github-pull-requests/scripts/git-guard.sh"
 }
 
 # Runs the hook on a Bash tool call of the command "$1".

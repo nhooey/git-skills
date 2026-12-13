@@ -1,0 +1,7 @@
+{
+  "tool_name": "run_command",
+  "tool_input": {
+    "CommandLine": "git restore --source=HEAD~1 -- src/main.rs"
+  },
+  "cwd": "/tmp"
+}

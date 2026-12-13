@@ -4,7 +4,7 @@
 
 Two hooks from `scripts/` ship in the `git-skills-hooks` Claude Code plugin (built by the root flake's `hooks-plugin` package and enabled in managed settings through `agent-plugins-nixpkgs`):
 
-- `scripts/pull-request-write-guard.sh` (`PreToolUse` on `Bash|run_command`): delegates to `git-marshal guard` to block `gh pr create` / `gh pr edit` with `--body`, `--body-file`, `--fill`, `--fill-first`, or `--title`, `gh api` POST/PATCH to `pulls` with title or body, and `gh pr edit --base` onto a non-default branch (pointing at `git-marshal sync` and `gh stack link`), as well as push-time noise-commit checks.
+- `scripts/git-guard.sh` (`PreToolUse` on `Bash|run_command`): delegates to `git-marshal guard` for PR write checks (`gh pr create` / `gh pr edit` with `--body`, `--body-file`, `--fill`, `--fill-first`, or `--title`, `gh api` POST/PATCH to `pulls`, and `gh pr edit --base` onto a non-default branch) as well as push-mode, noise-commit, restore, and branch-name checks (`git push`, `git switch`, `git checkout`, `git restore`, `git branch`, `git worktree`).
   `- Write guard: off|remind|block` configures the mode (`deny` accepted as a legacy alias for `block`).
 - `scripts/pull-request-sync-check.sh` (`PostToolUse` on `Bash|run_command`): after a successful `git push`, runs `git-marshal sync` and emits a once-per-PR-per-session `additionalContext` reminder to arm `git-marshal watch` (tracked under `${CLAUDE_PLUGIN_DATA}`, `${PLUGIN_DATA}`, or `$TMPDIR`, skipped on direct-to-main pushes in Mode 1); also reminds after `git-marshal sync` (or `<cli> pr sync`) and after `nix-flake-bump-cascade run` (or `<cli> bump run`) when PRs are opened; after `git commit --amend`, runs `git-marshal check` and reports drift as a `systemMessage`.
 

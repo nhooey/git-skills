@@ -1,0 +1,7 @@
+{
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "git branch -m old-name new-name"
+  },
+  "cwd": "/tmp"
+}

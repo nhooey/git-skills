@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/pull-request-write-guard.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/git-guard.sh\"",
             "timeout": 10
           },
           {

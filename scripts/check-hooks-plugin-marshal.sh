@@ -9,7 +9,7 @@ set -o errexit -o nounset -o pipefail
 plugin=$1
 
 decision=$(printf '%s' '{"tool_input":{"command":"gh pr create --fill"}}' |
-  env -i "$BASH" "$plugin/scripts/pull-request-write-guard.sh")
+  env -i "$BASH" "$plugin/scripts/git-guard.sh")
 case $decision in
 *'"permissionDecision":"deny"'*) ;;
 *)
