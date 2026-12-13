@@ -313,48 +313,112 @@
           ];
 
           # `tests-python` and `tests-bats` each run one language's tests in
-          # tests/ with its own tool, through the same `git-skills test --language`
+          # tests/ with its own tool, through the same `scripts/git-skills.sh`
           # the dev shell runs; `skill-lint` checks the skills' frontmatter.
           # `hooks-plugin` checks the built plugin's manifest and hooks.json,
           # and that each Bash hook stays silent for a command it ignores;
           # `hooks-plugin-marshal` checks that its write guard finds `git-marshal`
-          # with no PATH at all.
-          checks =
-            builtins.mapAttrs
-              (
-                name: command:
-                pkgs.runCommand "git-skills-${name}"
-                  {
-                    nativeBuildInputs =
-                      gitMarshalInputs pkgs
-                      ++ gitWorktreeManagerInputs pkgs
-                      ++ [
-                        git-skills
-                        pkgs.git
-                        pkgs.gitleaks
-                        pkgs.jq
-                        pkgs.parallel
-                      ];
-                  }
-                  ''
-                    export HOME="$TMPDIR"
-                    ${command}
-                    touch "$out"
-                  ''
-              )
-              (
-                builtins.listToAttrs (
-                  builtins.map (language: {
-                    name = "tests-${language}";
-                    value = "PRJ_ROOT=${./.} git-skills test --language ${language}";
-                  }) testLanguages
-                )
-                // {
-                  skill-lint = "git-skills --root ${./.} lint";
-                  hooks-plugin = "bash ${./scripts/check-hooks-plugin.sh} ${hooks-plugin} git-skills-hooks";
-                  hooks-plugin-marshal = "bash ${./scripts/check-hooks-plugin-marshal.sh} ${hooks-plugin}";
+          # with no PATH at all. Each check scopes its source with
+          # `lib.fileset.toSource` and declares only the `nativeBuildInputs` it
+          # uses so doc-only edits hit the store cache and `skill-lint` /
+          # `tests-python` pull zero Rust binaries.
+          checks = {
+            tests-python =
+              pkgs.runCommand "git-skills-tests-python"
+                {
+                  src = pkgs.lib.fileset.toSource {
+                    root = ./.;
+                    fileset = pkgs.lib.fileset.unions [
+                      ./.cc-safety-net
+                      ./pytest.ini
+                      ./scripts
+                      ./skills
+                      ./tests
+                    ];
+                  };
+                  GIT_SKILLS_PROGRAM = "${./scripts/git_skills.py}";
+                  GIT_SKILLS_TEST_LANGUAGES = builtins.toString testLanguages;
+                  nativeBuildInputs = [
+                    testPython
+                    pkgs.git
+                    pkgs.gitleaks
+                    pkgs.yq-go
+                  ];
                 }
-              );
+                ''
+                  export HOME="$TMPDIR"
+                  PRJ_ROOT="$src" bash ${./scripts/git-skills.sh} test --language python
+                  touch "$out"
+                '';
+
+            tests-bats =
+              pkgs.runCommand "git-skills-tests-bats"
+                {
+                  src = pkgs.lib.fileset.toSource {
+                    root = ./.;
+                    fileset = pkgs.lib.fileset.unions [
+                      ./.cc-safety-net
+                      ./plugin
+                      ./scripts
+                      ./skills
+                      ./tests
+                    ];
+                  };
+                  GIT_SKILLS_PROGRAM = "${./scripts/git_skills.py}";
+                  GIT_SKILLS_TEST_LANGUAGES = builtins.toString testLanguages;
+                  nativeBuildInputs =
+                    gitMarshalInputs pkgs
+                    ++ gitWorktreeManagerInputs pkgs
+                    ++ [
+                      pkgs.bats
+                      pkgs.git
+                      pkgs.jq
+                      pkgs.parallel
+                      pkgs.python3
+                      pkgs.yq-go
+                    ];
+                }
+                ''
+                  export HOME="$TMPDIR"
+                  PRJ_ROOT="$src" bash ${./scripts/git-skills.sh} test --language bats
+                  touch "$out"
+                '';
+
+            skill-lint =
+              pkgs.runCommand "git-skills-skill-lint"
+                {
+                  src = pkgs.lib.fileset.toSource {
+                    root = ./.;
+                    fileset = ./skills;
+                  };
+                  nativeBuildInputs = [
+                    pkgs.python3
+                    pkgs.yq-go
+                  ];
+                }
+                ''
+                  export HOME="$TMPDIR"
+                  python3 -B ${./scripts/git_skills.py} --root "$src" lint
+                  touch "$out"
+                '';
+
+            hooks-plugin =
+              pkgs.runCommand "git-skills-hooks-plugin"
+                {
+                  nativeBuildInputs = [ pkgs.jq ];
+                }
+                ''
+                  export HOME="$TMPDIR"
+                  bash ${./scripts/check-hooks-plugin.sh} ${hooks-plugin} git-skills-hooks
+                  touch "$out"
+                '';
+
+            hooks-plugin-marshal = pkgs.runCommand "git-skills-hooks-plugin-marshal" { } ''
+              export HOME="$TMPDIR"
+              bash ${./scripts/check-hooks-plugin-marshal.sh} ${hooks-plugin}
+              touch "$out"
+            '';
+          };
 
           treefmt = {
             projectRootFile = "flake.nix";
