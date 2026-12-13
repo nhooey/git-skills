@@ -51,6 +51,28 @@ git-marshal watch --pr <num|owner/repo#num> [--pr <owner/repo#num> ...] [--repo 
 - **Blocking label (`do-not-merge`, `needs-work`):** pause and wait for instruction.
 - **External title/body/branch edit:** accept and re-fetch before destructive operations.
 
+## Queuing an open PR for revision
+
+When an open PR is queued for revision or rework before merge, take it out of the ready-to-merge review queue and stop watching it until the new revision lands:
+
+1. Convert the PR to draft:
+
+   ```bash
+   gh pr ready --undo <num> --repo <owner>/<repo>
+   ```
+
+   If `gh pr ready --undo` fails with `Resource not accessible by personal access token` on an everyday `Contents: read-only` fine-grained PAT, elevate through `git-marshal auth exec --scope merge` (never grant `Contents: write` to the everyday token; see [gh-cli-gotchas.md](gh-cli-gotchas.md)):
+
+   ```bash
+   git-marshal auth exec --scope merge --reason "Convert <repo>#<num> to draft while revising" -- gh pr ready --undo <num> --repo <owner>/<repo>
+   ```
+2. Cancel the PR's active background `git-marshal watch` listener (or drop it from a multi-PR watcher set) so stale checks or comments on the superseded head do not wake the session during rework.
+3. After the revised commit is pushed, verified, and re-synced with `git-marshal sync`, mark the PR ready for review and re-arm `git-marshal watch`:
+
+   ```bash
+   gh pr ready <num> --repo <owner>/<repo>
+   ```
+
 ## On merge or close: ask once, save in preferences
 
 Keys in `.agents/skills/github-workflow-pull-request-watcher.preferences.md`:
