@@ -2,7 +2,7 @@
   "rulebook_version": 2,
   "name": "github-pr-body-via-git-marshal",
   "version": "1.0.0",
-  "description": "Blocks raw `gh pr create` body/fill flags and raw `gh pr edit` body flags so pull request bodies go through `git-marshal sync` or `git-marshal edit-body`. Complements the `git-skills-hooks` PreToolUse write guard (`pull-request-write-guard.sh`), which delegates to `git-marshal guard`. Gaps: rulebook format 2 matches whole argv tokens, so `--flag=value` forms, combined short options, and `gh api` body writes are caught by `pull-request-write-guard.sh` instead.",
+  "description": "Blocks raw `gh pr create` body/fill flags and raw `gh pr edit` body flags so pull request bodies go through `git-marshal sync` or `git-marshal edit-body`. Complements the `git-skills-hooks` PreToolUse guard (`git-guard.sh`), which delegates to `git-marshal guard`. Gaps: rulebook format 2 matches whole argv tokens, so `--flag=value` forms, combined short options, and `gh api` body writes are caught by `git-guard.sh` instead.",
   "author": "nhooey/git-skills",
   "allowed_commands": ["gh"],
   "rules": [

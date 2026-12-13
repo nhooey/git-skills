@@ -13,7 +13,7 @@ fi
 
 # Fast-path exit on shell builtins alone for unrelated shell tool calls.
 case "$payload" in
-*gh*" pr "* | *gh*" api "* | *git*" push"*) ;;
+*gh*" pr "* | *gh*" api "* | *git*push* | *git*switch* | *git*checkout* | *git*restore* | *git*branch* | *git*worktree*) ;;
 *) exit 0 ;;
 esac
 
