@@ -71,21 +71,26 @@ def matching_rules(
     )
 
 
-def test_narrowing_rules_present_and_name_restore_source() -> None:
+SHADOWED_BUILTIN_RULES: frozenset[str] = frozenset(
+    {
+        "checkout-sweep",
+        "reset-hard",
+        "clean-force",
+    }
+)
+
+
+def test_rulebook_structure_and_no_builtin_shadowing() -> None:
     data = json.loads(RULEBOOK_PATH.read_text(encoding="utf-8"))
     assert data["rulebook_version"] == 1
-    rules_by_name = {rule["name"]: rule for rule in data["rules"]}
+    rule_names = {rule["name"] for rule in data["rules"]}
 
-    for name in ("checkout-sweep", "reset-hard", "clean-force"):
-        assert name in rules_by_name
-        assert "git restore --source=<commit> -- <paths>" in rules_by_name[name]["reason"]
+    assert rule_names.isdisjoint(SHADOWED_BUILTIN_RULES)
 
-    assert rules_by_name["checkout-sweep"]["subcommand"] == "checkout"
-    assert set(rules_by_name["checkout-sweep"]["block_args"]) == {".", ":/"}
-    assert rules_by_name["reset-hard"]["subcommand"] == "reset"
-    assert rules_by_name["reset-hard"]["block_args"] == ["--hard"]
-    assert rules_by_name["clean-force"]["subcommand"] == "clean"
-    assert set(rules_by_name["clean-force"]["block_args"]) == {"-f", "--force"}
+    covered_rules = {
+        case["rule"] for case in data["tests"] if case["expect"] == "blocked"
+    }
+    assert rule_names == covered_rules
 
 
 def test_all_rulebook_fixtures_pass() -> None:
