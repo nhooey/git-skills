@@ -126,9 +126,9 @@ EOF
 
   if [ "$harness" = antigravity ]; then
     if [ "$unreminded_count" -eq 1 ]; then
-      reminder="Pull request ${first_label} is open${branch_name:+ for branch \`${branch_name}\`}${first_url:+: ${first_url}}. Unless the user said otherwise, arm a single combined background \`run_command\` watcher (\`WaitMsBeforeAsync: 500\`, \`IsDaemon: false\`): \`git-marshal watch --quiet-initial --exit-on-event${watch_flags}\`, and react to its events as \`github-pull-requests\` says."
+      reminder="Pull request ${first_label} is open${branch_name:+ for branch \`${branch_name}\`}${first_url:+: ${first_url}}. Unless the user said otherwise, arm a single combined background \`run_command\` watcher (\`WaitMsBeforeAsync: 500\`, \`IsDaemon: false\`): \`git-marshal watch${watch_flags} --comment \"<PR title>\" --quiet-initial --exit-on-event\`, and react to its events as \`github-pull-requests\` says."
     else
-      reminder="Open pull requests to watch: ${pr_labels}. Unless the user said otherwise, arm a single combined background \`run_command\` watcher (\`WaitMsBeforeAsync: 500\`, \`IsDaemon: false\`): \`git-marshal watch --quiet-initial --exit-on-event${watch_flags}\`, and react to its events as \`github-pull-requests\` says."
+      reminder="Open pull requests to watch: ${pr_labels}. Unless the user said otherwise, arm a single combined background \`run_command\` watcher (\`WaitMsBeforeAsync: 500\`, \`IsDaemon: false\`): \`git-marshal watch${watch_flags} --comment \"<PR title>\" --quiet-initial --exit-on-event\`, and react to its events as \`github-pull-requests\` says."
     fi
   else
     if [ "$unreminded_count" -eq 1 ]; then
