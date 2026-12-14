@@ -54,7 +54,7 @@ git-marshal watch --pr <owner>/<repo>#<number> --comment "<PR title>" --quiet-in
 
 ## Queuing an open PR for revision
 
-When an open PR is queued for revision or rework before merge, take it out of the ready-to-merge review queue and stop watching it until the new revision lands:
+When starting a non-trivial refactor, rewrite, or multi-step revision on an open ready-for-review PR, take it out of the ready-to-merge review queue before editing so reviewers do not merge mid-change, and stop watching it until the new revision lands:
 
 1. Convert the PR to draft:
 
@@ -68,7 +68,7 @@ When an open PR is queued for revision or rework before merge, take it out of th
    git-marshal auth exec --scope merge --reason "Convert <repo>#<num> to draft while revising" -- gh pr ready --undo <num> --repo <owner>/<repo>
    ```
 2. Cancel the PR's active background `git-marshal watch` listener (or drop it from a multi-PR watcher set) so stale checks or comments on the superseded head do not wake the session during rework.
-3. After the revised commit is pushed, verified, and re-synced with `git-marshal sync`, mark the PR ready for review and re-arm `git-marshal watch`:
+3. After the revised commit is force-pushed, verified, and re-synced with `git-marshal sync`, mark the PR ready for review (elevating with `git-marshal auth exec --scope merge` if `gh pr ready` fails with `Resource not accessible by personal access token`) and re-arm `git-marshal watch`:
 
    ```bash
    gh pr ready <num> --repo <owner>/<repo>
