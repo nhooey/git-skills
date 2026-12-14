@@ -2,7 +2,9 @@
 
 ## Format
 
-- **Subject:** imperative mood, capitalized (unless Conventional Commits overrides case), under 72 characters (aim for ~50), no trailing period.
+- **Subject:** plain capitalized imperative mood without `type(scope): ` Conventional Commit prefixes, under 72 characters (aim for ~50), no trailing period.
+  Write `Add multi-forge catalog schema`, never `feat(registry): add multi-forge catalog schema`.
+  Readable domain prefixes like `Plan: create: ...` remain fine when a repository explicitly defines one, and external repositories that explicitly require Conventional Commits can opt in below.
 - **Blank line** separating subject and body.
 - **Body:** unwrapped paragraphs with one sentence per line (no mid-sentence 72-column hard wrapping, which `git-marshal check` refuses), explaining why rather than what, opening with enough context for a reader new to the repo, and naming files, commands, flags, environment variables, and code identifiers explicitly in backticks.
 - **Delta framing:** state what is now true and why (`timeout: 30s → 60s`), never narration filler ("This commit…", "I/we", "As requested").
@@ -35,7 +37,8 @@ Cut:
 
 ## Conventional Commits (opt-in)
 
-Apply only when the repo's `git log` or team uses Conventional Commits; repo consistency wins over external standards.
+Default to plain capitalized imperative subjects without `type(scope): ` prefixes.
+Apply Conventional Commits only in external repositories that explicitly require them (via contributor docs, commitlint/CI checks, or an established Conventional Commits `git log`); repo consistency wins over external standards.
 
 - Format: `type(scope): subject` (lowercase subject unless the repo capitalizes it).
 - Types: `feat`, `fix`, `docs`, `refactor`, `chore`, `test`, `perf`, `build`, `ci`, `style`, `revert`.
