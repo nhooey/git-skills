@@ -18,8 +18,6 @@
         nixpkgs.follows = "nixpkgs";
         systems.follows = "systems";
         flake-parts.follows = "flake-parts";
-        treefmt-nix.follows = "treefmt-nix";
-        agent-skills-nix.follows = "agent-skills-nix";
       };
     };
     devshell = {
@@ -34,7 +32,6 @@
         nixpkgs.follows = "nixpkgs";
         systems.follows = "systems";
         flake-parts.follows = "flake-parts";
-        treefmt-nix.follows = "treefmt-nix";
       };
     };
     document-skills = {
@@ -55,8 +52,6 @@
       inputs = {
         systems.follows = "systems";
         flake-parts.follows = "flake-parts";
-        treefmt-nix.follows = "treefmt-nix";
-        agent-skills-nix.follows = "agent-skills-nix";
       };
     };
     git-worktree-manager = {
@@ -65,7 +60,6 @@
         systems.follows = "systems";
         flake-parts.follows = "flake-parts";
         treefmt-nix.follows = "treefmt-nix";
-        agent-skills-nix.follows = "agent-skills-nix";
       };
     };
   };
@@ -79,8 +73,7 @@
     }@inputs:
     let
       # The skills this repo outputs: every skill under ./skills built into
-      # per-skill packages (consumed by `packs`/`mkEnv` below) plus the base
-      # install/preview apps.
+      # per-skill packages (consumed by `packs`/`mkEnv` below).
       base = agent-skills-nix.lib.mkAllSkillsFlake {
         inherit nixpkgs;
         source = import ./source.nix;
@@ -173,12 +166,6 @@
         inputs.devshell.flakeModule
         inputs.treefmt-nix.flakeModule
       ];
-
-      # Expose the declarative reconcile one-liner (system -> shell snippet at
-      # --scope=project) so consumers like agent-skills-nixpkgs' dev shell can install
-      # this pack with the same idiom the aggregate flakes use, instead of
-      # reaching into apps.reconcile.program and appending the scope flag.
-      flake.reconcileScript = base.reconcileScript;
 
       perSystem =
         { pkgs, system, ... }:
@@ -281,8 +268,6 @@
             // {
               inherit git-skills hooks-plugin git-push-force-safely-hooks;
             };
-
-          apps = base.apps.${system};
 
           # The test tools and compiled Rust binaries, for running one suite by hand.
           devshells.default = {
