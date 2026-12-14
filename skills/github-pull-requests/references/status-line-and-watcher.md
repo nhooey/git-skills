@@ -14,7 +14,7 @@ Status circles (recomputed from live state): 🟡 checks running, 🟢 checks pa
 
 - **References list:** include a `References` list of `<status> [owner/repo#N "title"](url)` (always cross-repo form, status emoji outside the link) only for PRs or issues mentioned in the reply by bare number or title without an inline status circle and link.
   Omit the `References` list altogether when every PR or issue in the reply is already linked inline with its status circle and link; never duplicate inline-linked items in a trailing `References` section.
-- **Sets of PRs:** run `git-marshal status` (`scripts/pull-request-table.sh`) rather than hand-formatting a table:
+- **Sets of PRs:** run `git-marshal status` rather than hand-formatting a table:
 
 ```bash
 git-marshal status [--repo <owner/repo>] [--pr <num>] [--format line|markdown|json]
@@ -29,7 +29,7 @@ git-marshal status [--repo <owner/repo>] [--pr <num>] [--format line|markdown|js
     🤖 <one-line summary of the agent's reaction>
 ```
 
-## Background watcher (`git-marshal watch` / `scripts/pull-request-monitor.sh`)
+## Background watcher (`git-marshal watch`)
 
 After pushing to a branch with an open or imminent PR, arm the watcher without being asked:
 

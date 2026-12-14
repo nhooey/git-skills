@@ -5,7 +5,7 @@
 
 setup() {
   script="$BATS_TEST_DIRNAME/../scripts/git-skills.sh"
-  export GIT_SKILLS_TEST_LANGUAGES="python bats clojure"
+  export GIT_SKILLS_TEST_LANGUAGES="python bats"
   export GIT_SKILLS_PROGRAM="$BATS_TEST_TMPDIR/git_skills.py"
   echo 'import sys; print("lint program:", *sys.argv[1:])' >"$GIT_SKILLS_PROGRAM"
   export PRJ_ROOT="$BATS_TEST_TMPDIR/project"
@@ -22,14 +22,14 @@ setup() {
   run "$BASH" "$script" test --language nope
   [ "$status" -eq 2 ]
   [ "${lines[0]}" = "git-skills: no language nope" ]
-  [ "${lines[1]}" = "usage: git-skills test [--language python|bats|clojure] [SKILL...]" ]
+  [ "${lines[1]}" = "usage: git-skills test [--language python|bats] [SKILL...]" ]
 }
 
 @test "a skill with no tests folder is a usage error" {
   run "$BASH" "$script" test --language bats other-skill
   [ "$status" -eq 2 ]
   [ "${lines[0]}" = "git-skills: no tests/other-skill folder" ]
-  [ "${lines[1]}" = "usage: git-skills test [--language python|bats|clojure] [SKILL...]" ]
+  [ "${lines[1]}" = "usage: git-skills test [--language python|bats] [SKILL...]" ]
 }
 
 @test "a selection that runs no test fails" {

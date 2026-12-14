@@ -12,7 +12,7 @@ Do not also wire these hooks in `settings.json`, or they will run twice per Bash
 
 ## Background `Monitor` tool
 
-Arm `git-marshal watch --pr <owner>/<repo>#<number> --comment "<PR title>" --quiet-initial --exit-on-event` (or `scripts/pull-request-monitor.sh`) with the `Monitor` tool and `timeout_ms: 1800000` (30 minutes, the maximum allowed; `persistent: true` is ignored).
+Arm `git-marshal watch --pr <owner>/<repo>#<number> --comment "<PR title>" --quiet-initial --exit-on-event` with the `Monitor` tool and `timeout_ms: 1800000` (30 minutes, the maximum allowed; `persistent: true` is ignored).
 Putting `--pr` and `--comment` first keeps the PR identifier and title visible in truncated active-task lines while `--quiet-initial --exit-on-event` sit at the end.
 When the expiry notice arrives, immediately re-arm with `--quiet-initial` so the first poll establishes a baseline without repeating `STATE OPEN REVIEW none` while still emitting `MERGED` or `CLOSED`.
 
