@@ -37,8 +37,8 @@ outcome=$(printf '%s' "$payload" | jq -r '
        else "ok" end)
   end
 ' 2>/dev/null) || exit 0
-session_id=$(printf '%s' "$payload" | jq -r '.session_id // .conversationId // ""' 2>/dev/null) || exit 0
-cwd=$(printf '%s' "$payload" | jq -r '.cwd // (.workspacePaths[0] // "")' 2>/dev/null) || exit 0
+session_id=$(printf '%s' "$payload" | jq -r '.session_id // .conversation_id // .conversationId // ""' 2>/dev/null) || exit 0
+cwd=$(printf '%s' "$payload" | jq -r '.cwd // .working_directory // .tool_input.Cwd // (.workspacePaths[0] // "")' 2>/dev/null) || exit 0
 cmd=$(printf '%s' "$payload" | jq -r '
   .tool_input.command
   // .tool_input.CommandLine
