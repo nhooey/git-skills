@@ -1,7 +1,7 @@
 # git-skills
 
 Agent Skills for Git and GitHub workflows.
-Each skill is a directory under `skills/` holding a `SKILL.md`, its own `flake.nix`, and any scripts it bundles; the root `flake.nix` aggregates them into packages and packs.
+Each skill is a directory under `skills/` holding a `SKILL.md` and any scripts it bundles; the root `flake.nix` aggregates them into packages and packs.
 `README.md` describes the packs and how users install the skills.
 
 ## Build and test

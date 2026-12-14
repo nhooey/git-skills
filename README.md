@@ -43,7 +43,7 @@ cp -r git-skills/skills/* ~/.claude/skills/
 
 ### Install via Nix flake
 
-The top-level flake aggregates every skill; each skill directory is *also* its own flake, so you can install one without pulling the others.
+The top-level flake aggregates every skill, and you can preview, install, or build either the whole collection or individual skills by name.
 
 The default `nix run` is a **read-only preview** — it lists what would be installed and where, without touching your filesystem.
 To actually install, use the explicit `#install` app.
@@ -56,12 +56,10 @@ Every app needs `--scope`:
 ```sh
 # Preview what would be installed (no side effects)
 nix run github:nhooey/git-skills -- --scope=personal
-nix run 'github:nhooey/git-skills?dir=skills/git-hygiene-and-workflows' -- --scope=personal
 
 # Actually install
 nix run github:nhooey/git-skills#install -- --scope=personal                               # all skills
 nix run github:nhooey/git-skills#install -- --scope=personal git-hygiene-and-workflows     # just one
-nix run 'github:nhooey/git-skills?dir=skills/git-hygiene-and-workflows#install' -- --scope=personal
 
 # Or build a derivation containing the skill files (no install side-effect)
 nix build github:nhooey/git-skills#agent-skill-nhooey-git-hygiene-and-workflows  # one skill
