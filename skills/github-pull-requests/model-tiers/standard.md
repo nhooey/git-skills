@@ -32,16 +32,16 @@ References list (only for PRs or issues mentioned without an inline status circl
 - 🔴 [jlesquembre/clj-nix#181 "Update babashka version"](https://github.com/jlesquembre/clj-nix/pull/181)
 ```
 
-Single PR status line:
+Single PR status line (status emoji outside the link, `owner/repo#N "title"` inside the link text, including in terminal output):
 
 ```markdown
-🟢 https://github.com/owner/repo/pull/123 — **PR #123: Document the agent PR lifecycle**
+🟢 [owner/repo#123 "Document the agent PR lifecycle"](https://github.com/owner/repo/pull/123)
 ```
 
 Comment reaction block (2-space indent for URL, 4-space indent for 🗣 and 🤖):
 
 ```markdown
-🟢 https://github.com/owner/repo/pull/123 — **PR #123: Document the agent PR lifecycle**
+🟢 [owner/repo#123 "Document the agent PR lifecycle"](https://github.com/owner/repo/pull/123)
   ✅ https://github.com/owner/repo/pull/123#discussion_r987654
     🗣 alice on src/main.rs:42: Check for empty input before indexing
     🤖 Added empty-slice guard and unit test

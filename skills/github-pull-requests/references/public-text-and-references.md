@@ -20,13 +20,15 @@ git log --format=%B <base>..HEAD
 
 Always fetch titles and subjects verbatim (`gh pr view`, `gh issue view`, `git log -1 --format='%h "%s"'`); only truncate at a word boundary with `…`.
 
-| Entity | Markdown / reply form | Raw commit body form |
+| Entity | Markdown / terminal reply form | Raw commit body form |
 | --- | --- | --- |
+| PR / Issue with status | `🟡 [owner/repo#N "title"](url)` | `owner/repo#N "title"` |
 | Issue / PR (same repo) | `[#N "title"](url)` | `#N "title"` |
 | Issue / PR (cross-repo) | `[owner/repo#N "title"](url)` | `owner/repo#N "title"` |
 | Commit | `` [`short-sha` "subject"](url) `` | `short-sha "subject"` |
-| Branch | in parentheses after its PR: `` [#N "title"](url) (`branch`) `` | describe the work + branch if no PR exists |
+| Branch | in parentheses after its PR: `` [owner/repo#N "title"](url) (`branch`) `` | describe the work + branch if no PR exists |
 
+Always place the status emoji outside the Markdown link (`🟡 [owner/repo#N "title"](url)`), with `owner/repo#N "title"` inside the link text, including in terminal output.
 On GitHub surfaces where `#N` autolinks, still include `"title"` so readers do not have to hover.
 Link only the first mention in a paragraph; repeat `#N "title"` on subsequent mentions rather than "it" or "the second PR".
-When a reply already links a PR or issue inline with its status circle and URL, do not repeat it in a separate `References` section (see [status-line-and-watcher.md](status-line-and-watcher.md)).
+When a reply already links a PR or issue inline with its status circle and link, do not repeat it in a separate `References` section (see [status-line-and-watcher.md](status-line-and-watcher.md)).

@@ -2,11 +2,12 @@
 
 ## Format
 
-- **Subject:** plain capitalized imperative mood without `type(scope): ` Conventional Commit prefixes, under 72 characters (aim for ~50), no trailing period.
+- **Subject:** plain capitalized imperative mood without `type(scope): ` Conventional Commit prefixes, `<= 72` characters (aim for ~50), no trailing period.
   Write `Add multi-forge catalog schema`, never `feat(registry): add multi-forge catalog schema`.
   Readable domain prefixes like `Plan: create: ...` remain fine when a repository explicitly defines one, and external repositories that explicitly require Conventional Commits can opt in below.
 - **Blank line** separating subject and body.
-- **Body:** unwrapped paragraphs with one sentence per line (no mid-sentence 72-column hard wrapping, which `git-marshal check` refuses), explaining why rather than what, opening with enough context for a reader new to the repo, and naming files, commands, flags, environment variables, and code identifiers explicitly in backticks.
+- **Body:** wrap prose at `72` columns (enforced by `git-marshal`, exempting code blocks, tables, URLs/unbreakable tokens, and trailers), explaining why rather than what, opening with enough context for a reader new to the repo, and naming files, commands, flags, environment variables, and code identifiers explicitly in backticks.
+  `git-marshal sync` automatically unwraps soft-wrapped paragraphs when syncing the commit body to the GitHub PR description so the PR body flows naturally.
 - **Delta framing:** state what is now true and why (`timeout: 30s → 60s`), never narration filler ("This commit…", "I/we", "As requested").
 - **Skip the body** for self-explanatory typos, dependency bumps, or renames; always write one for breaking changes, security fixes, data migrations, and reverts.
 - **Technical symptom, not customer:** omit customer names, emails, and pasted ticket text.
@@ -30,7 +31,7 @@ Cut:
 ## GFM shaping for `git log` and PR rendering
 
 - Synthesis first; detail follows.
-- Enumerations of three or more parallel items use `-` lists with unwrapped items (one sentence per line, no mid-sentence 72-column hard wrapping) and blank lines above and below.
+- Enumerations of three or more parallel items use `-` lists wrapped at `72` columns (with hanging indentation for continuation lines, which `git-marshal sync` unwraps onto single lines in the PR description) and blank lines above and below.
 - Comparisons use Markdown tables with one row per line and blank lines above and below.
 - Wrap file paths, CLI flags, commands, environment variables, and code identifiers in backticks.
 - To preserve `##` headings against git's comment stripping, commit with `git commit -F <file>` or `--cleanup=scissors`, then verify with `git log -1 --format=%B`.
