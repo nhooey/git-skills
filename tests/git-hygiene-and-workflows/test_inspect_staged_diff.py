@@ -67,6 +67,13 @@ def test_find_git_commit_handles_global_flags_and_help() -> None:
     assert inspect.find_git_commit("git status && git log") is None
 
 
+def test_extract_cwd_handles_claude_and_antigravity_keys() -> None:
+    assert inspect.extract_cwd({"cwd": "/repo/a"}) == "/repo/a"
+    assert inspect.extract_cwd({"working_directory": "/repo/b"}) == "/repo/b"
+    assert inspect.extract_cwd({"tool_input": {"Cwd": "/repo/c"}}) == "/repo/c"
+    assert inspect.extract_cwd({"workspacePaths": ["/repo/d"]}) == "/repo/d"
+
+
 @pytest.mark.parametrize(
     "payload_fixture",
     ["claude_commit_payload.json", "antigravity_commit_payload.json"],

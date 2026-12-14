@@ -72,9 +72,15 @@ def extract_command(payload: Mapping[str, Any]) -> str:
 
 def extract_cwd(payload: Mapping[str, Any]) -> str:
     """Return the working directory from Claude Code or Antigravity payloads."""
-    cwd = payload.get("cwd")
-    if isinstance(cwd, str) and cwd:
-        return cwd
+    for key in ("cwd", "working_directory"):
+        value = payload.get(key)
+        if isinstance(value, str) and value:
+            return value
+    tool_input = payload.get("tool_input")
+    if isinstance(tool_input, Mapping):
+        value = tool_input.get("Cwd")
+        if isinstance(value, str) and value:
+            return value
     workspace_paths = payload.get("workspacePaths")
     if isinstance(workspace_paths, list) and workspace_paths:
         first = workspace_paths[0]
@@ -293,6 +299,13 @@ def preference_paths(repo_dir: pathlib.Path, env: Mapping[str, str]) -> tuple[pa
             / "git-hygiene-and-workflows.preferences.md"
         )
     paths.append(repo_dir / ".agents" / "skills" / "git-hygiene-and-workflows.preferences.md")
+    if env.get("HOME"):
+        paths.append(
+            pathlib.Path(env["HOME"])
+            / ".agents"
+            / "skills"
+            / "git-hygiene-and-workflows.preferences.md"
+        )
     config_dir = env.get("CLAUDE_CONFIG_DIR")
     if config_dir:
         paths.append(pathlib.Path(config_dir) / "skills" / "git-hygiene-and-workflows.preferences.md")
