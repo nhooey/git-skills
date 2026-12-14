@@ -32,11 +32,12 @@ git-marshal status [--repo <owner/repo>] [--pr <num>] [--format line|markdown|js
 After pushing to a branch with an open or imminent PR, arm the watcher without being asked:
 
 ```bash
-git-marshal watch --pr <num|owner/repo#num> [--pr <owner/repo#num> ...] [--repo <owner/repo>] [--quiet-initial] [--exit-on-event] [--interval <seconds>] [--max-polls <n>]
+git-marshal watch --pr <owner>/<repo>#<number> --comment "<PR title>" --quiet-initial --exit-on-event
 ```
 
+- Putting `--pr` and `--comment` first keeps the PR identifier and title visible in truncated active-task lines while `--quiet-initial --exit-on-event` sit at the end (`--comment` is ignored at runtime and exists for process/task listings).
 - Events emitted: `CHECK <name>: <conclusion>`, `COMMENT-<login>: <body>` (`COMMENT-SELF:` for the session user), `STATE <state> REVIEW <decision>`.
-- Repeat `--pr <owner/repo#num>` to watch a set of PRs (across repositories) in one process; pass `--exit-on-event` to exit on the first emitted event for reactive harnesses that wake on task exit.
+- Repeat `--pr <owner>/<repo>#<number>` to watch a set of PRs (across repositories) in one process; pass `--repo <owner/repo>` for bare PR numbers, `--interval <seconds>` or `--max-polls <n>` to override polling limits, and `--exit-on-event` to exit on the first emitted event for reactive harnesses that wake on task exit.
 - Exits on `MERGED`, `CLOSED`, `--exit-on-event`, or `--max-polls` (default 60 at 30s).
 - Re-arm on timeout with `--quiet-initial` so initial baseline events are suppressed while `MERGED`/`CLOSED` still emit.
 - A CI-only watcher does not replace `git-marshal watch` (it misses comments and `MERGED`/`CLOSED`).

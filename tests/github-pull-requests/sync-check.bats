@@ -117,7 +117,7 @@ EOF
   run_antigravity_hook "git push -u origin feature" "ag-push"
   [ "$status" -eq 0 ]
   [[ "$(jq -r .systemMessage <<<"$output")" == *"Re-synced PR #7 (octo/widgets)"* ]]
-  [[ "$(jq -r .hookSpecificOutput.additionalContext <<<"$output")" == *"git-marshal watch --quiet-initial --exit-on-event --pr octo/widgets#7"* ]]
+  [[ "$(jq -r .hookSpecificOutput.additionalContext <<<"$output")" == *'git-marshal watch --pr octo/widgets#7 --comment "<PR title>" --quiet-initial --exit-on-event'* ]]
 
   run_antigravity_hook "git push --force-with-lease" "ag-push"
   [ "$status" -eq 0 ]
@@ -136,12 +136,12 @@ EOF
     "created https://github.com/octo/widgets/pull/42"
   [ "$status" -eq 0 ]
   [ "$(jq -r '.systemMessage // ""' <<<"$output")" = "" ]
-  [[ "$(jq -r .hookSpecificOutput.additionalContext <<<"$output")" == *"git-marshal watch --quiet-initial --exit-on-event --pr octo/widgets#42"* ]]
+  [[ "$(jq -r .hookSpecificOutput.additionalContext <<<"$output")" == *'git-marshal watch --pr octo/widgets#42 --comment "<PR title>" --quiet-initial --exit-on-event'* ]]
 
   run_antigravity_hook "repo-cli pr sync --range origin/main..HEAD" "ag-sync-wrapper" ""
   [ "$status" -eq 0 ]
   [ "$(jq -r '.systemMessage // ""' <<<"$output")" = "" ]
-  [[ "$(jq -r .hookSpecificOutput.additionalContext <<<"$output")" == *"git-marshal watch --quiet-initial --exit-on-event --pr octo/widgets#7"* ]]
+  [[ "$(jq -r .hookSpecificOutput.additionalContext <<<"$output")" == *'git-marshal watch --pr octo/widgets#7 --comment "<PR title>" --quiet-initial --exit-on-event'* ]]
 }
 
 @test "Antigravity toolCall.args.CommandLine payload falls back to gh pr list" {
@@ -150,7 +150,7 @@ EOF
       '{toolCall:{name:"run_command", args:{CommandLine:$c}}, cwd:$cwd, conversationId:"ag-native-1"}'
   )
   [ "$status" -eq 0 ]
-  [[ "$(jq -r .hookSpecificOutput.additionalContext <<<"$output")" == *"git-marshal watch --quiet-initial --exit-on-event --pr octo/widgets#7"* ]]
+  [[ "$(jq -r .hookSpecificOutput.additionalContext <<<"$output")" == *'git-marshal watch --pr octo/widgets#7 --comment "<PR title>" --quiet-initial --exit-on-event'* ]]
 }
 
 @test "bump run emits combined watcher reminder for opened PRs and stays silent when none open" {
@@ -165,14 +165,14 @@ opened https://github.com/octo/beta/pull/34
 duplicate https://github.com/octo/alpha/pull/12"
   [ "$status" -eq 0 ]
   [ "$(jq -r '.systemMessage // ""' <<<"$output")" = "" ]
-  [[ "$(jq -r .hookSpecificOutput.additionalContext <<<"$output")" == *"git-marshal watch --quiet-initial --exit-on-event --pr octo/alpha#12 --pr octo/beta#34"* ]]
+  [[ "$(jq -r .hookSpecificOutput.additionalContext <<<"$output")" == *'git-marshal watch --pr octo/alpha#12 --pr octo/beta#34 --comment "<PR title>" --quiet-initial --exit-on-event'* ]]
 
   # A follow-up run in the same session only reminds for newly opened PRs.
   run_antigravity_hook "nix-flake-bump-cascade run --plan plan.json" "ag-bump-many" \
     "opened https://github.com/octo/alpha/pull/12
 opened https://github.com/octo/gamma/pull/56"
   [ "$status" -eq 0 ]
-  [[ "$(jq -r .hookSpecificOutput.additionalContext <<<"$output")" == *"git-marshal watch --quiet-initial --exit-on-event --pr octo/gamma#56"* ]]
+  [[ "$(jq -r .hookSpecificOutput.additionalContext <<<"$output")" == *'git-marshal watch --pr octo/gamma#56 --comment "<PR title>" --quiet-initial --exit-on-event'* ]]
   [[ "$(jq -r .hookSpecificOutput.additionalContext <<<"$output")" != *"octo/alpha#12"* ]]
 }
 
