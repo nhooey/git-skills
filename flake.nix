@@ -160,7 +160,7 @@
         ./skills/git-hygiene-and-workflows/scripts/inspect_staged_diff.py
         ./skills/git-hygiene-and-workflows/scripts/record-model-usage.sh
         ./skills/git-hygiene-and-workflows/scripts/record_model_usage.py
-        ./skills/github-pull-requests/scripts/pull-request-sync-check.sh
+        ./skills/github-pull-requests/scripts/git-post-tool-use.sh
         ./skills/github-pull-requests/scripts/git-guard.sh
       ];
     in

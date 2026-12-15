@@ -6,7 +6,7 @@ Two hooks from `scripts/` ship in the `git-skills-hooks` Claude Code plugin (bui
 
 - `scripts/git-guard.sh` (`PreToolUse` on `Bash|run_command`): delegates to `git-marshal guard` for PR write checks (`gh pr create` / `gh pr edit` with `--body`, `--body-file`, `--fill`, `--fill-first`, or `--title`, `gh api` POST/PATCH to `pulls`, and `gh pr edit --base` onto a non-default branch) as well as push-mode, noise-commit, restore, and branch-name checks (`git push`, `git switch`, `git checkout`, `git restore`, `git branch`, `git worktree`).
   `- Write guard: off|remind|block` configures the mode (`deny` accepted as a legacy alias for `block`).
-- `scripts/pull-request-sync-check.sh` (`PostToolUse` on `Bash|run_command`): after a successful `git push`, runs `git-marshal sync` and emits a once-per-PR-per-session `additionalContext` reminder to arm `git-marshal watch` (tracked under `${CLAUDE_PLUGIN_DATA}`, `${PLUGIN_DATA}`, or `$TMPDIR`, skipped on direct-to-main pushes in Mode 1); also reminds after `git-marshal sync` (or `<cli> pr sync`) and after `nix-flake-bump-cascade run` (or `<cli> bump run`) when PRs are opened; after `git commit --amend`, runs `git-marshal check` and reports drift as a `systemMessage`.
+- `scripts/git-post-tool-use.sh` (`PostToolUse` on `Bash|run_command`): delegates `git push` and `git commit --amend` payloads to `git-marshal post-tool-use`, which re-syncs open PRs after a successful push, emits a once-per-PR-per-session `additionalContext` reminder to arm `git-marshal watch` (tracked under `${CLAUDE_PLUGIN_DATA}` or `$TMPDIR/git-skills-hooks`, skipped on direct-to-main pushes in Mode 1), and flags post-amend drift as a `systemMessage`.
 
 Do not also wire these hooks in `settings.json`, or they will run twice per Bash call.
 
@@ -41,7 +41,7 @@ Load `coding-agent-browser-workflows` and `chrome-browser` before the first brow
 2. Locate the editor with `find`, fill via `form_input` (falling back to `computer` `type` if dropped), and read back.
 3. Click **Preview**, screenshot, and verify tables, fences, and `owner/repo#N` links.
 4. Read `scripts/highlight-preview.js` and pass its text to `javascript_tool` to box active Preview editors and title fields in red (`[]` means Preview is not selected).
-5. Raise the tab on macOS with `bash scripts/focus-chrome-tab.sh '<url-prefix>'` before calling `AskUserQuestion`.
+5. Raise the tab on macOS with `declarative-tab-groups focus '<url-prefix>'` before calling `AskUserQuestion`.
 6. Ask with options **I'll send it**, **Change it**, **Discard it**; on **I'll send it**, run `clearDraftHighlight()` via `javascript_tool` and name the submit button for the user to click (never click it yourself).
 7. To discard, clear the textarea through `HTMLTextAreaElement.prototype.value` setter and dispatch an `input` event so GitHub does not restore the unsent draft.
 

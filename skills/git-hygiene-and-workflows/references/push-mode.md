@@ -4,18 +4,18 @@ Each repository uses one push workflow mode, chosen once by the user, saved in t
 
 ## Detection probe
 
-Run `scripts/detect-push-mode.sh` to inspect the repository before asking:
+Run `git-marshal pre-push --detect-mode` to inspect the repository before asking:
 
 ```bash
-bash scripts/detect-push-mode.sh
+git-marshal pre-push --detect-mode
 # branch=<current>|DETACHED
 # pr_history=yes|no|unknown
 # open_pr=<number>|none|unknown
 # recommended_mode=1|2
 ```
 
-When `GH_TOKEN` and `GITHUB_TOKEN` are unset, the probe invokes `gh` through `git-marshal auth exec` (honoring `SECRETSPEC_REASON`) so SecretSpec auth applies automatically.
-When `gh` is unavailable or fails, the probe reports `unknown` and recommends Mode 2.
+When `GH_TOKEN` and `GITHUB_TOKEN` are unset, `git-marshal` resolves auth automatically via SecretSpec (honoring `SECRETSPEC_REASON`).
+When GitHub access is unavailable or fails, the probe reports `unknown` and recommends Mode 2.
 
 ## The three modes
 
