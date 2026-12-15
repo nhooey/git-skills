@@ -8,7 +8,7 @@ from typing import Any, Mapping, Sequence
 
 from skill_scripts import REPO
 
-RULEBOOK_PATH = REPO / ".cc-safety-net" / "rules" / "git-avoid-sweeping-operations" / "rulebook.json"
+RULEBOOK_PATH = REPO / "rulebooks" / "git-avoid-sweeping-operations" / "rulebook.json"
 
 GIT_GLOBAL_OPTS_WITH_ARG: frozenset[str] = frozenset(
     {

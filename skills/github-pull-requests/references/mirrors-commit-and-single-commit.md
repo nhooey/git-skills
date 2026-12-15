@@ -56,5 +56,5 @@ git-marshal auth exec --reason "<why>" -- gh <args...>
 
 ## CC Safety Net enforcement
 
-This repo also ships `.cc-safety-net/rules/github-pr-body-via-git-marshal/rulebook.json` (format 2), which blocks raw `gh pr create` body/fill flags (`--body`, `-b`, `--body-file`, `-F`, `--fill`, `--fill-first`) and raw `gh pr edit` body flags (`--body`, `-b`, `--body-file`, `-F`), redirecting to `git-marshal sync` and `git-marshal edit-body`.
+This repo also ships `rulebooks/github-pr-body-via-git-marshal/rulebook.json` (format 2), which blocks raw `gh pr create` body/fill flags (`--body`, `-b`, `--body-file`, `-F`, `--fill`, `--fill-first`) and raw `gh pr edit` body flags (`--body`, `-b`, `--body-file`, `-F`), redirecting to `git-marshal sync` and `git-marshal edit-body`.
 When a block reason is tagged `[github-pr-body-via-git-marshal/<rule>]`, use the named `git-marshal` command instead of working around it.

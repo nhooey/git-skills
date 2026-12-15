@@ -21,13 +21,13 @@ mkdir -p scripts
 cp -RL "$files/." scripts/
 chmod -R u+w scripts
 for script in scripts/*.sh; do
-  {
-    IFS= read -r shebang
-    printf '%s\n' "$shebang"
-    # shellcheck disable=SC2016 # the script expands $PATH when it runs
-    printf 'PATH=%s${PATH:+:$PATH}; export PATH\n' "$bin_path"
-    cat
-  } <"$script" >"$script.new"
-  cat "$script.new" >"$script"
-  rm "$script.new"
+	{
+		IFS= read -r shebang
+		printf '%s\n' "$shebang"
+		# shellcheck disable=SC2016 # the script expands $PATH when it runs
+		printf 'PATH=%s${PATH:+:$PATH}; export PATH\n' "$bin_path"
+		cat
+	} <"$script" >"$script.new"
+	cat "$script.new" >"$script"
+	rm "$script.new"
 done

@@ -33,7 +33,7 @@ A general instruction to "clean up" or "start fresh" is not a request for a swee
 
 This repo ships two CC Safety Net rulebooks:
 
-- `.cc-safety-net/rules/git-avoid-sweeping-operations/rulebook.json` (format 1): blocks subcommand-plus-flag sweeps and worktree-lifecycle bypasses (`git add -A`, `--no-verify`, `git worktree unlock`, `git update-ref -d`/`--stdin`, `git gc --prune=now`, `git reflog expire`, combined short options, and `git -C <dir>` forms).
-- `.cc-safety-net/rules/git-avoid-sweeping-operations-with-exclusions/rulebook.json` (format 2): blocks bare `git stash`, `git config --global` writes, `git prune`, and `git-worktree-manager` / `worktrees release --worktree` (does not see past `git -C <dir>`).
+- `rulebooks/git-avoid-sweeping-operations/rulebook.json` (format 1): blocks subcommand-plus-flag sweeps and worktree-lifecycle bypasses (`git add -A`, `--no-verify`, `git worktree unlock`, `git update-ref -d`/`--stdin`, `git gc --prune=now`, `git reflog expire`, combined short options, and `git -C <dir>` forms).
+- `rulebooks/git-avoid-sweeping-operations-with-exclusions/rulebook.json` (format 2): blocks bare `git stash`, `git config --global` writes, `git prune`, and `git-worktree-manager` / `worktrees release --worktree` (does not see past `git -C <dir>`).
 
 When a block reason is tagged `[git-avoid-sweeping-operations/<rule>]` or `[git-avoid-sweeping-operations-with-exclusions/<rule>]`, use the named alternative instead of working around it.
