@@ -3,13 +3,12 @@
 ## 1. Body edits overwrite without conflict checking
 
 `gh issue edit --body-file`, `gh pr edit --body-file`, and REST `PATCH` replace the entire body with no compare-and-swap precondition.
-Use `git-marshal edit-body` (or `scripts/safe-body-edit.sh`) before saving any shared issue or PR body:
+Use `git-marshal edit-body` before saving any shared issue or PR body:
 
 ```bash
 gh api repos/<owner>/<repo>/issues/<num> --jq .body | tr -d '\r' > base.md
 cp base.md new.md   # edit new.md
 git-marshal edit-body --repo <owner>/<repo> --pr <num> --base-file base.md --new-file new.md
-# or positional: safe-body-edit.sh <owner>/<repo> <num> base.md new.md
 ```
 
 - Unchanged live body: PATCHes via REST and exits 0.

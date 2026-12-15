@@ -45,21 +45,18 @@ run() {
   ran=$((ran + 1))
   "$@" || failed+=("$*")
 }
-bb_test() { (cd "$1" && bb test); }
 # Each tool runs only on the files of its language; pytest's exit 5, for
 # no test collected, is a failure like any other.
 for language in "${languages[@]}"; do
   case $language in
   python) pattern='test_*.py' ;;
   bats) pattern='*.bats' ;;
-  clojure) pattern=bb.edn ;;
   esac
   mapfile -t found < <(find "${dirs[@]}" -name "$pattern" | sort)
   [ "${#found[@]}" -gt 0 ] || continue
   case $language in
   python) run pytest -q -n "${NIX_BUILD_CORES:-auto}" --durations=10 -p no:cacheprovider "${found[@]}" ;;
   bats) run bats --timing --jobs "${NIX_BUILD_CORES:-4}" "${found[@]}" ;;
-  clojure) for project in "${found[@]}"; do run bb_test "${project%/bb.edn}"; done ;;
   esac
 done
 if [ "$ran" -eq 0 ]; then

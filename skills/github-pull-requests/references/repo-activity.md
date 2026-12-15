@@ -1,6 +1,6 @@
 # Repository activity per user
 
-Query what one user did on a repository since a timestamp using `git-marshal activity` (or `scripts/github-repo-activity.sh`), never the GitHub Events API:
+Query what one user did on a repository since a timestamp using `git-marshal activity`, never the GitHub Events API:
 
 ```bash
 git-marshal activity [--repo <owner/repo>] --user <login> --since <rfc3339> [--json]
