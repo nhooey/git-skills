@@ -28,7 +28,9 @@
     },
     "agent-skills-nix": {
       "inputs": {
-        "devshell": "devshell",
+        "devshell": [
+          "devshell"
+        ],
         "flake-parts": [
           "flake-parts"
         ],
@@ -82,35 +84,6 @@
         "type": "github"
       }
     },
-    "cli-plugins_2": {
-      "inputs": {
-        "flake-parts": [
-          "git-worktree-manager",
-          "flake-parts"
-        ],
-        "nixpkgs": [
-          "git-worktree-manager",
-          "nixpkgs"
-        ],
-        "systems": [
-          "git-worktree-manager",
-          "systems"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797163157,
-        "narHash": "sha256-++fDcFkSRiSXvp+DfmkUGNWNq1xfkl11K69UxxCKpKs=",
-        "owner": "nhooey",
-        "repo": "cli-plugins",
-        "rev": "1141617b1f6155eb5a0a0b85891ae3fc1f819be1",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nhooey",
-        "repo": "cli-plugins",
-        "type": "github"
-      }
-    },
     "crane": {
       "locked": {
         "lastModified": 1796168165,
@@ -144,69 +117,6 @@
     "devshell": {
       "inputs": {
         "nixpkgs": [
-          "agent-skills-nix",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1768818222,
-        "narHash": "sha256-460jc0+CZfyaO8+w8JNtlClB2n4ui1RbHfPTLkpwhU8=",
-        "owner": "numtide",
-        "repo": "devshell",
-        "rev": "255a2b1725a20d060f566e4755dbf571bbbb5f76",
-        "type": "github"
-      },
-      "original": {
-        "owner": "numtide",
-        "repo": "devshell",
-        "type": "github"
-      }
-    },
-    "devshell_2": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1791918082,
-        "narHash": "sha256-oN9JrhRfHa7MUTdUq+11dHn7u0Z4WfEA4mhzBq0/zoQ=",
-        "owner": "numtide",
-        "repo": "devshell",
-        "rev": "9e29c63dde99a2d80c94b3d024c9768c01544558",
-        "type": "github"
-      },
-      "original": {
-        "owner": "numtide",
-        "repo": "devshell",
-        "type": "github"
-      }
-    },
-    "devshell_3": {
-      "inputs": {
-        "nixpkgs": [
-          "document-skills",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1791918082,
-        "narHash": "sha256-oN9JrhRfHa7MUTdUq+11dHn7u0Z4WfEA4mhzBq0/zoQ=",
-        "owner": "numtide",
-        "repo": "devshell",
-        "rev": "9e29c63dde99a2d80c94b3d024c9768c01544558",
-        "type": "github"
-      },
-      "original": {
-        "owner": "numtide",
-        "repo": "devshell",
-        "type": "github"
-      }
-    },
-    "devshell_4": {
-      "inputs": {
-        "nixpkgs": [
-          "git-worktree-manager",
           "nixpkgs"
         ]
       },
@@ -229,7 +139,9 @@
         "agent-skills-nix": [
           "agent-skills-nix"
         ],
-        "devshell": "devshell_3",
+        "devshell": [
+          "devshell"
+        ],
         "flake-parts": [
           "flake-parts"
         ],
@@ -306,9 +218,14 @@
     },
     "git-worktree-manager": {
       "inputs": {
-        "cli-plugins": "cli-plugins_2",
+        "cli-plugins": [
+          "git-marshal",
+          "cli-plugins"
+        ],
         "crane": "crane_2",
-        "devshell": "devshell_4",
+        "devshell": [
+          "devshell"
+        ],
         "flake-parts": [
           "flake-parts"
         ],
@@ -386,7 +303,7 @@
       "inputs": {
         "agent-plugins-nix": "agent-plugins-nix",
         "agent-skills-nix": "agent-skills-nix",
-        "devshell": "devshell_2",
+        "devshell": "devshell",
         "document-skills": "document-skills",
         "flake-parts": "flake-parts",
         "git-marshal": "git-marshal",

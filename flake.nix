@@ -32,6 +32,7 @@
         nixpkgs.follows = "nixpkgs";
         systems.follows = "systems";
         flake-parts.follows = "flake-parts";
+        devshell.follows = "devshell";
       };
     };
     document-skills = {
@@ -40,6 +41,7 @@
         nixpkgs.follows = "nixpkgs";
         systems.follows = "systems";
         flake-parts.follows = "flake-parts";
+        devshell.follows = "devshell";
         treefmt-nix.follows = "treefmt-nix";
         agent-skills-nix.follows = "agent-skills-nix";
       };
@@ -59,6 +61,8 @@
       inputs = {
         systems.follows = "systems";
         flake-parts.follows = "flake-parts";
+        cli-plugins.follows = "git-marshal/cli-plugins";
+        devshell.follows = "devshell";
         treefmt-nix.follows = "treefmt-nix";
       };
     };
