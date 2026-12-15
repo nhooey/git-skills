@@ -203,11 +203,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797277167,
-        "narHash": "sha256-g7DvMlf+tgzBK172TWG1MvuMg3laELG6nqV6nd4gCqw=",
+        "lastModified": 1797294855,
+        "narHash": "sha256-fLIYwGsBUGwFj4utSBtEhTPSmOl7WIe0GufqF7ghqco=",
         "owner": "nhooey",
         "repo": "git-marshal",
-        "rev": "a89a5979a52190eb383931cb8ecd662b72da859c",
+        "rev": "330351a3c7ad06c825b6e09f7888631ebd8c9fd1",
         "type": "github"
       },
       "original": {

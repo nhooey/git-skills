@@ -23,7 +23,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/pull-request-sync-check.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/git-post-tool-use.sh\"",
             "timeout": 30
           }
         ]

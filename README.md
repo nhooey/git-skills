@@ -112,7 +112,7 @@ A plugin hook runs in every session and inside subagents, whether or not its ski
 | --- | --- | --- | --- |
 | `git-guard.sh` | `PreToolUse` on `Bash\|run_command` | `github-pull-requests` | Delegates `gh pr`, `gh api`, and `git push`/`switch`/`checkout`/`restore`/`branch`/`worktree` calls to `git-marshal guard` for PR write, push-mode, noise-commit, restore, and branch-name checks. `- Write guard: off\|remind\|block` (`deny` legacy alias) configures the mode. |
 | `inspect-staged-diff.sh` | `PreToolUse` on `Bash\|run_command` | `git-hygiene-and-workflows` | Scans staged added lines before `git commit` for leftover debug logging (`console.log`, `debugger;`, `binding.pry`, `dbg!`, `var_dump`, `breakpoint()`). `- Inspect staged diff: off\|remind\|block` (`deny` legacy alias) configures the mode (default `remind`). |
-| `pull-request-sync-check.sh` | `PostToolUse` on `Bash\|run_command` | `github-pull-requests` | After a successful `git push`, re-syncs the branch's open PR from its commits with `git-marshal sync` (linking stacked PRs as needed) and reminds the session once to arm `git-marshal watch`; also reminds after `git-marshal sync` (or `<cli> pr sync`) and `nix-flake-bump-cascade run` (or `<cli> bump run`) when PRs are opened; after `git commit --amend`, flags drift with `git-marshal check`. |
+| `git-post-tool-use.sh` | `PostToolUse` on `Bash\|run_command` | `github-pull-requests` | Delegates `git push` and `git commit --amend` calls to `git-marshal post-tool-use` to re-sync open PRs from their commits, remind the session once to arm `git-marshal watch`, and flag post-amend drift. |
 
 ```sh
 nix build github:nhooey/git-skills#hooks-plugin
