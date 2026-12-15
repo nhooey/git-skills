@@ -4,11 +4,11 @@ set -u
 
 payload=""
 while IFS= read -r line; do
-  payload="${payload}${line}
+	payload="${payload}${line}
 "
 done
 if [ -n "${line:-}" ]; then
-  payload="${payload}${line}"
+	payload="${payload}${line}"
 fi
 
 # Fast-path exit on shell builtins alone for unrelated shell tool calls.

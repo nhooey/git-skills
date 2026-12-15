@@ -140,7 +140,7 @@ allowed() {
 }
 
 @test "CC Safety Net rulebook blocks raw gh pr body flags and allows safe gh pr commands" {
-  rulebook="$BATS_TEST_DIRNAME/../../.cc-safety-net/rules/github-pr-body-via-git-marshal/rulebook.json"
+  rulebook="$BATS_TEST_DIRNAME/../../rulebooks/github-pr-body-via-git-marshal/rulebook.json"
   [ -f "$rulebook" ]
   jq -e '
     .rulebook_version == 2

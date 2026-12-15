@@ -9,11 +9,11 @@ set -o errexit -o nounset -o pipefail
 plugin=$1
 
 decision=$(printf '%s' '{"tool_input":{"command":"gh pr create --fill"}}' |
-  env -i "$BASH" "$plugin/scripts/git-guard.sh")
+	env -i "$BASH" "$plugin/scripts/git-guard.sh")
 case $decision in
 *'"permissionDecision":"deny"'*) ;;
 *)
-  echo "check-hooks-plugin-marshal: the plugin's guard found no git-marshal: $decision" >&2
-  exit 1
-  ;;
+	echo "check-hooks-plugin-marshal: the plugin's guard found no git-marshal: $decision" >&2
+	exit 1
+	;;
 esac
