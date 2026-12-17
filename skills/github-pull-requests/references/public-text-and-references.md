@@ -5,6 +5,7 @@
 Files, commits, PR titles and bodies, issues, comments, release notes, and gists in a public repository must never name a private/internal repository, private config, or local home-directory paths (`/Users/...`, `/home/...`, `~/.config/...`).
 
 1. **Check visibility live:** run `gh repo view <owner>/<repo> --json visibility --jq .visibility` on both target and mentioned repos (treat unreadable repos as private; never keep a static list).
+   Treat a repository that is currently `private` while staged for future public release as private from the outside (never name it in already-public repositories until it actually becomes `public`), while authoring its own commits, documentation, and `LICENSE` public-clean from day one so flipping it public later requires no history rewrite.
 2. **Describe generically instead:** "a system configuration", "the account's settings, managed elsewhere", or paths relative to repo root (including inside pasted logs).
 3. **Scan before pushing to a public repo:**
 

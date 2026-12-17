@@ -50,3 +50,9 @@ git-marshal auth exec --scope merge --reason "Mark <repo>#<num> ready for review
 ```
 
 If no elevated scope is configured or approval is unavailable, surface the error to the user to toggle draft status in the UI rather than retrying with the everyday token.
+
+## 7. Retiring GitHub repository rename redirects safely
+
+GitHub keeps indefinite web and git redirects after a repository rename and provides no UI or API endpoint to delete them.
+To retire a redirect permanently after verifying zero remaining references across active repositories, lockfiles, and configurations, create a throwaway empty private repository under the exact old name (which immediately supersedes the redirect) and then delete that throwaway repository; once deleted, the old URL returns `404` instead of reviving the redirect.
+Before calling `gh repo delete <owner>/<old>`, always fetch the repository metadata and assert `full_name == "<owner>/<old>"`, `private == true`, `size == 0`, and `id != <target_id>` so a failed or skipped `gh repo create` can never follow the redirect and delete the renamed target repository.
