@@ -103,9 +103,6 @@
     "document-skills": {
       "inputs": {
         "agent-skills-nix": "agent-skills-nix",
-        "devshell": [
-          "devshell"
-        ],
         "flake-parts": [
           "dev-flake-parts"
         ],
@@ -115,17 +112,14 @@
         "systems": [
           "dev-systems"
         ],
-        "treefmt-nix": [
-          "treefmt-nix"
-        ],
         "unicode-cldr": "unicode-cldr"
       },
       "locked": {
-        "lastModified": 1797350982,
-        "narHash": "sha256-cvwT/AYnO/axrEI8f8Q6QjvDGGimuOq9lyJ5Ek7A9pg=",
+        "lastModified": 1797509758,
+        "narHash": "sha256-8bQViFOlTVN+wxhqLs6MI83gq7bpF9YwJQPehbLmhwE=",
         "owner": "nhooey",
         "repo": "document-skills",
-        "rev": "e90be81ab5b3f0fd30c6a98f32ac3950bab29cb4",
+        "rev": "9a9fd6c9c65cafae7c969c3da60533eaec47c73f",
         "type": "github"
       },
       "original": {
