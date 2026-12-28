@@ -50,3 +50,39 @@ setup() {
   [ "$status" -ne 0 ]
   [[ "$output" == *"own hook: origin"* ]]
 }
+
+@test "lefthook pre-push runs after the check with args and stdin and can abort push" {
+  stub_bin="$BATS_TEST_TMPDIR/stub-bin"
+  mkdir -p "$stub_bin"
+  cp "$BATS_TEST_DIRNAME/fixtures/stub-lefthook" "$stub_bin/lefthook"
+  chmod u+x "$stub_bin/lefthook"
+  export PATH="$stub_bin:$PATH"
+  export STUB_LEFTHOOK_LOG="$BATS_TEST_TMPDIR/lefthook.log"
+  export STUB_LEFTHOOK_STDIN_FILE="$BATS_TEST_TMPDIR/lefthook.stdin"
+
+  printf 'pre-push:\n  commands:\n    check:\n      run: true\n' >lefthook.yml
+
+  # Default-branch rewrite is refused before lefthook runs.
+  git commit --quiet --amend --allow-empty -m "Rewrite master"
+  run git push --force-with-lease origin master
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"refusing to rewrite master"* ]]
+  [ ! -e "$STUB_LEFTHOOK_LOG" ]
+
+  # Reset to origin/master and make a valid fast-forward commit.
+  git reset --quiet --keep origin/master
+  git commit --quiet --allow-empty -m "Add fast-forward commit"
+  local_sha=$(git rev-parse HEAD)
+
+  # Failing lefthook aborts the valid push.
+  STUB_LEFTHOOK_EXIT=1 run git push origin master
+  [ "$status" -ne 0 ]
+  grep -Fq "argv=run --no-auto-install pre-push -- origin " "$STUB_LEFTHOOK_LOG"
+  grep -Fq "refs/heads/master $local_sha refs/heads/master " "$STUB_LEFTHOOK_STDIN_FILE"
+
+  # Passing lefthook allows the push.
+  rm -f "$STUB_LEFTHOOK_LOG"
+  run git push origin master
+  [ "$status" -eq 0 ]
+  grep -Fq "argv=run --no-auto-install pre-push -- origin " "$STUB_LEFTHOOK_LOG"
+}

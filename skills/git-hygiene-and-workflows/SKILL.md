@@ -12,6 +12,7 @@ Local git rules, commit and branch conventions, push-mode selection, and branch 
 
 - **Name paths and refs explicitly:** avoid sweeping commands (`git add -A`, `git commit -a`, `git reset --hard`, `git clean -f`, bare `git stash`, `git branch -D`, `git push --all`, `--no-verify`); prefer refusing variants (`git reset --keep`, `git branch -d`, `git clean -n`).
 - **Force-push safely:** use `git push --force-with-lease --force-if-includes` (or `--force-with-lease=<branch>:<expected-sha>`), never plain `--force` or `-f`.
+- **Global hooks and `lefthook`:** never run `lefthook install` under a global `core.hooksPath` (it shadows or unsets global guards); `scripts/forward-hook` forwards configured hooks automatically via `lefthook run --no-auto-install` when `lefthook` is on `PATH`.
 - **Commit format:** plain capitalized imperative subject `<= 72` chars (target ~50, no trailing period) without `type(scope): ` Conventional Commit prefixes (e.g. `Add multi-forge catalog schema`, never `feat(registry): add multi-forge catalog schema`; readable domain prefixes like `Plan: create: ...` remain fine when a repo explicitly defines one, and external repos that explicitly require Conventional Commits can opt in), blank line, body prose wrapped at `72` columns (enforced by `git-marshal`, exempting code blocks, tables, URLs/unbreakable tokens, and trailers) explaining why not what, ≤4 paragraphs.
   `git-marshal sync` automatically unwraps soft-wrapped paragraphs when syncing the commit body to the GitHub PR description so the PR body flows naturally.
   Wrap file paths, CLI flags, commands, environment variables, and code identifiers in backticks (code references as plain `` `path:line` ``), and stamp agent assistance as an `Assisted-by: <harness>:<model>` trailer.
@@ -36,7 +37,7 @@ Load the relevant reference when working on that topic:
 | Commit message format, drift modes, GFM shaping, Conventional Commits | [references/commit-messages.md](references/commit-messages.md) |
 | Anchored `.gitignore`, global excludes, SSH remotes | [references/gitignore-and-remotes.md](references/gitignore-and-remotes.md) |
 | Keeping history out of tracked files | [references/no-history-in-tracked-files.md](references/no-history-in-tracked-files.md) |
-| Safe force-pushing and global `pre-push` hook forwarding | [references/push-force-safely.md](references/push-force-safely.md) |
+| Safe force-pushing, global `pre-push` hook, and automatic `lefthook` forwarding | [references/push-force-safely.md](references/push-force-safely.md) |
 | Inspecting staged diffs and curating unpushed history | [references/curate-and-inspect.md](references/curate-and-inspect.md) |
 | Push workflow modes, detection probe, and question script | [references/push-mode.md](references/push-mode.md) |
 | Worktree lifecycle, pre-flight coordination, handoff, locks, previews, and recovery | [references/worktree-lifecycle.md](references/worktree-lifecycle.md) |

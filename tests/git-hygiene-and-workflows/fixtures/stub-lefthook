@@ -1,0 +1,65 @@
+#!/bin/sh
+# Standalone lefthook stub for forwarding-hook tests.
+#
+# Environment controls:
+#   STUB_LEFTHOOK_LOG        append invocation records to this file
+#   STUB_LEFTHOOK_STDIN_FILE write raw stdin from `run` to this file
+#   STUB_LEFTHOOK_DUMP_FILE  file whose contents `dump` prints to stdout
+#   STUB_LEFTHOOK_DUMP_EXIT  exit status for `dump` (default 0)
+#   STUB_LEFTHOOK_EXIT       exit status for `run` (default 0)
+#   STUB_LEFTHOOK_FAIL_HOOK  hook name that should exit 1 during `run`
+#   STUB_LEFTHOOK_NESTED_CMD shell command to execute during `run`
+#   STUB_LEFTHOOK_STDOUT     line printed to stdout during `run`
+#   STUB_LEFTHOOK_STDERR     line printed to stderr during `run`
+
+subcmd=${1:-}
+case "$subcmd" in
+dump)
+  if [ -n "${STUB_LEFTHOOK_LOG:-}" ]; then
+    printf 'dump %s\n' "$*" >>"$STUB_LEFTHOOK_LOG"
+  fi
+  if [ -n "${STUB_LEFTHOOK_DUMP_FILE:-}" ] && [ -f "$STUB_LEFTHOOK_DUMP_FILE" ]; then
+    cat "$STUB_LEFTHOOK_DUMP_FILE"
+  fi
+  exit "${STUB_LEFTHOOK_DUMP_EXIT:-0}"
+  ;;
+run)
+  if [ -n "${STUB_LEFTHOOK_LOG:-}" ]; then
+    printf 'argv=%s|active=%s\n' "$*" "${FORWARD_HOOK_LEFTHOOK_ACTIVE:-}" >>"$STUB_LEFTHOOK_LOG"
+  fi
+  if [ -n "${STUB_LEFTHOOK_STDIN_FILE:-}" ]; then
+    cat >"$STUB_LEFTHOOK_STDIN_FILE"
+  fi
+  if [ -n "${STUB_LEFTHOOK_STDOUT:-}" ]; then
+    printf '%s\n' "$STUB_LEFTHOOK_STDOUT"
+  fi
+  if [ -n "${STUB_LEFTHOOK_STDERR:-}" ]; then
+    printf '%s\n' "$STUB_LEFTHOOK_STDERR" >&2
+  fi
+  if [ -n "${STUB_LEFTHOOK_NESTED_CMD:-}" ]; then
+    sh -c "$STUB_LEFTHOOK_NESTED_CMD"
+  fi
+  # Find the hook name (first non-flag argument after `run`).
+  shift
+  hook_arg=""
+  for arg in "$@"; do
+    case "$arg" in
+    -*) ;;
+    *)
+      hook_arg=$arg
+      break
+      ;;
+    esac
+  done
+  if [ -n "${STUB_LEFTHOOK_FAIL_HOOK:-}" ] && [ "$hook_arg" = "$STUB_LEFTHOOK_FAIL_HOOK" ]; then
+    exit 1
+  fi
+  exit "${STUB_LEFTHOOK_EXIT:-0}"
+  ;;
+*)
+  if [ -n "${STUB_LEFTHOOK_LOG:-}" ]; then
+    printf 'other=%s\n' "$*" >>"$STUB_LEFTHOOK_LOG"
+  fi
+  exit 0
+  ;;
+esac

@@ -7,7 +7,7 @@
 # - `pre-push`: guards the remote default branch and runs `git-marshal pre-push`
 #   before forwarding to the repository's own `pre-push` hook.
 # - every other hook git documents: runs `forward-hook` with its name, so a
-#   repository's own hooks still run.
+#   repository's own hooks and `lefthook` config still run.
 #
 # Usage: write-forwarding-hooks.sh <scripts> <out> [githooks-man-page] [bin-path]
 #
