@@ -38,6 +38,7 @@ git-marshal watch --pr <owner>/<repo>#<number> --comment "<PR title>" --quiet-in
 ```
 
 - Putting `--pr` and `--comment` first keeps the PR identifier and title visible in truncated active-task lines while `--quiet-initial --exit-on-event` sit at the end (`--comment` is ignored at runtime and exists for process/task listings).
+- Arm watchers only in the top-level main interactive session, never inside subagents (even when a hook reminds them); subagents report PR details to the main session, which owns watching, draft-on-revision cancel/re-arm, and forwarding merge or review-comment events back.
 - Events emitted: `CHECK <name>: <conclusion>`, `COMMENT-<login>: <body>` (`COMMENT-SELF:` for the session user), `STATE <state> REVIEW <decision>`.
 - Repeat `--pr <owner>/<repo>#<number>` to watch a set of PRs (across repositories) in one process; pass `--repo <owner/repo>` for bare PR numbers, `--interval <seconds>` or `--max-polls <n>` to override polling limits, and `--exit-on-event` to exit on the first emitted event for reactive harnesses that wake on task exit.
 - Exits on `MERGED`, `CLOSED`, `--exit-on-event`, or `--max-polls` (default 60 at 30s).
