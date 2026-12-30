@@ -14,6 +14,7 @@ Name the paths and refs you inspected and own, and prefer refusing variants over
 | `git checkout .`, `git checkout -- .`, `git restore .` | every unstaged edit | `git diff <path>`, then `git restore <path>` for owned paths |
 | `git reset --hard` | every staged and unstaged change | `git reset --keep <commit>` |
 | `git clean -f`, `-fd`, `-fdx` | every untracked file (`-x`: ignored too, including `.env`) | `git clean -n` to list, then remove named paths you created |
+| `rm <tracked-or-staged>`, `trash <tracked-or-staged>` | bypasses Git index checks on tracked or staged paths | `git rm <path>` or `git rm -r <dir>` (use `rm` / `trash` strictly for untracked, unstaged paths) |
 | `git branch -D` | unmerged commits | `git branch -d` |
 | `git push --force` | unfetched remote commits | `git push --force-with-lease --force-if-includes` |
 | `git push --all`, `--mirror`, `--tags` | every local branch or tag | `git push origin <branch>`, `git push origin <tag>` |
